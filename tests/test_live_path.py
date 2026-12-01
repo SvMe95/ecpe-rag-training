@@ -14,6 +14,7 @@ from pe_rag.agent import Agent
 from pe_rag.config import get_settings
 from pe_rag.embeddings import get_embedder
 from pe_rag.evaluation import judge_answer
+from pe_rag.ingestion import Document
 from pe_rag.llm import LLMClient, explain_error
 from pe_rag.pipeline import IMPROVED, RagPipeline
 
@@ -86,6 +87,21 @@ def test_the_pipeline_answers_with_citations_through_the_api(live):
     assert paths == {"/v1/embeddings", "/v1/chat/completions"}
     assert "Estimated cost" not in llm.usage_summary()  # no prices configured in this test
     assert "embedding" in llm.usage_summary()
+
+
+def test_a_document_of_your_own_is_indexed_with_the_corpus_and_cited(live, tmp_path):
+    live()
+    path = tmp_path / "Press notes (draft).md"
+    path.write_text(
+        "# Cleaning\n\nThe platen of press SP-09 is cleaned with isopropanol every Friday.\n",
+        encoding="utf-8",
+    )
+    own = Document.from_file(path)
+    pipeline = RagPipeline(IMPROVED, extra_documents=[own])
+    assert len(pipeline.documents) == 47
+    answer = pipeline.answer("When is the platen of press SP-09 cleaned with isopropanol?")
+    assert own.doc_id in [hit.doc_id for hit in answer.hits]
+    assert own.doc_id in answer.citations
 
 
 def test_the_agent_calls_a_tool_although_the_model_refuses_tools_with_reasoning(live):

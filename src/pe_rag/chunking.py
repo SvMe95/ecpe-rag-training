@@ -117,7 +117,9 @@ def structure_aware_chunks(doc: Document, max_chars: int = 1200) -> list[Chunk]:
     Whole sections are added to the current chunk while it stays within
     ``max_chars``, so that short neighbouring sections such as "Scope" and
     "Purpose" share one chunk. A section that is too long on its own is split
-    at line breaks, but never inside a table.
+    at line breaks, but not inside a table. Only a table of more than one and a
+    half chunks is split, between two rows, and every part repeats the header
+    row; a paragraph longer than a chunk is split at the ends of sentences.
 
     Args:
         doc: The document to split (best with the table-aware parser).
@@ -129,7 +131,8 @@ def structure_aware_chunks(doc: Document, max_chars: int = 1200) -> list[Chunk]:
     chunks: list[Chunk] = []
     current, heading = "", ""
     for section_heading, body in split_sections(doc.text):
-        blocks = _blocks_keeping_tables(body)
+        room = max(200, max_chars - len(section_heading) - 1)  # the heading needs room too
+        blocks = _split_oversized(_blocks_keeping_tables(body), max_chars, room)
         if section_heading:
             blocks = [section_heading, *blocks]
         section_length = sum(len(block) + 1 for block in blocks)
@@ -165,6 +168,63 @@ def _blocks_keeping_tables(body: str) -> list[str]:
     if table:
         blocks.append("\n".join(table))
     return blocks
+
+
+def _split_oversized(blocks: list[str], max_chars: int, part_chars: int) -> list[str]:
+    """Split the few blocks that are too long for one chunk into parts of ``part_chars``.
+
+    The documents of the course never need this: their longest table has about
+    900 characters and their longest line 180. A document of your own can hold
+    a table over several pages or a paragraph in one long line, and a chunk of
+    that size would be cut off in the prompt.
+    """
+    result: list[str] = []
+    for block in blocks:
+        is_table = block.lstrip().startswith("|")
+        if is_table and len(block) > 1.5 * max_chars:
+            result += _split_table(block, part_chars)
+        elif not is_table and len(block) > max_chars:
+            result += _split_paragraph(block, part_chars)
+        else:
+            result.append(block)
+    return result
+
+
+def _split_table(table: str, max_chars: int) -> list[str]:
+    """Split a Markdown table between rows; every part starts with the header rows."""
+    rows = table.split("\n")
+    has_rule = len(rows) > 1 and set(rows[1]) <= set("|-: ")
+    header, parts = rows[: 2 if has_rule else 1], []
+    current = list(header)
+    for row in rows[len(header) :]:
+        length = sum(len(line) + 1 for line in current)
+        if len(current) > len(header) and length + len(row) > max_chars:
+            parts.append("\n".join(current))
+            current = list(header)
+        current.append(row)
+    if len(current) > len(header):
+        parts.append("\n".join(current))
+    return parts or [table]
+
+
+def _split_paragraph(text: str, max_chars: int) -> list[str]:
+    """Split a long paragraph at the ends of sentences into pieces of at most ``max_chars``."""
+    pieces: list[str] = []
+    current = ""
+    for sentence in re.split(r"(?<=[.!?;:])\s+", text):
+        while len(sentence) > max_chars:  # no sentence end in sight: cut at the limit
+            if current:
+                pieces.append(current)
+                current = ""
+            pieces.append(sentence[:max_chars])
+            sentence = sentence[max_chars:]
+        if current and len(current) + 1 + len(sentence) > max_chars:
+            pieces.append(current)
+            current = ""
+        current = f"{current} {sentence}" if current else sentence
+    if current.strip():
+        pieces.append(current)
+    return pieces
 
 
 def _make_chunk(doc: Document, index: int, text: str, heading: str) -> Chunk:

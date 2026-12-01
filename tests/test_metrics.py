@@ -1,13 +1,16 @@
 """Tests for the retrieval metrics and the agreement statistic."""
 
 import math
+from types import SimpleNamespace
 
 import pytest
 
 from pe_rag.evaluation import (
+    JUDGE_VERDICT,
     citation_accuracy,
     cohen_kappa,
     hit_rate_at_k,
+    judge_answer,
     ndcg_at_k,
     recall_at_k,
     reciprocal_rank,
@@ -51,3 +54,34 @@ def test_cohen_kappa():
 def test_cohen_kappa_is_undefined_when_both_raters_use_one_label():
     assert math.isnan(cohen_kappa([1, 1, 1], [1, 1, 1]))
     assert cohen_kappa([1, 1, 1, 1], [1, 0, 1, 0]) == 0.0
+
+
+class _JudgeModel:
+    """Stands in for the client: it returns one fixed text as the verdict."""
+
+    def __init__(self, text: str) -> None:
+        self.text = text
+
+    def chat(self, messages: list, **options: object) -> SimpleNamespace:
+        return SimpleNamespace(text=self.text, source="live")
+
+
+def test_the_judge_schema_lists_the_grades_instead_of_a_range():
+    grade = JUDGE_VERDICT["properties"]["faithfulness"]
+    assert grade == {"type": "integer", "enum": [1, 2, 3, 4, 5]}
+    assert JUDGE_VERDICT["properties"]["correctness"] == grade
+
+
+def test_judge_grades_are_whole_numbers_from_1_to_5_whatever_the_model_returns():
+    model = _JudgeModel('{"faithfulness": "4", "correctness": 9, "rationale": "supported"}')
+    verdict = judge_answer("question", "answer", "reference", [], model)
+    assert (verdict["faithfulness"], verdict["correctness"]) == (4, 5)
+    assert verdict["rationale"] == "supported"
+    assert verdict["source"] == "live"
+
+
+def test_a_verdict_that_is_no_json_object_counts_as_the_lowest_grade():
+    for text in ("The answer is faithful.", "[5, 5]"):
+        verdict = judge_answer("question", "answer", "reference", [], _JudgeModel(text))
+        assert (verdict["faithfulness"], verdict["correctness"]) == (1, 1)
+        assert "no valid JSON" in verdict["rationale"]

@@ -7,13 +7,14 @@ parser, 800-character chunks without overlap, dense retrieval only) and
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass, replace
 from typing import Any
 
 from pe_rag.chunking import Chunk, chunk_documents
 from pe_rag.embeddings import get_embedder
 from pe_rag.generation import Answer, generate_answer
-from pe_rag.ingestion import load_documents
+from pe_rag.ingestion import Document, load_documents
 from pe_rag.llm import LLMClient
 from pe_rag.reranking import get_reranker, rerank
 from pe_rag.retrieval import BM25Index, HybridRetriever, infer_filters, limit_per_document
@@ -59,18 +60,32 @@ IMPROVED = PipelineConfig(name="improved")
 class RagPipeline:
     """Index the corpus once, then retrieve and answer questions."""
 
-    def __init__(self, config: PipelineConfig = IMPROVED, llm: LLMClient | None = None) -> None:
+    def __init__(
+        self,
+        config: PipelineConfig = IMPROVED,
+        llm: LLMClient | None = None,
+        extra_documents: Sequence[Document] = (),
+    ) -> None:
         """Parse, chunk, embed and index the corpus according to ``config``.
 
         Args:
             config: The design choices.
             llm: LLM client for answers; created from the settings if omitted.
+            extra_documents: Documents of your own, indexed together with the corpus
+                (see ``Document.from_file``).
         """
         self.config = config
         self.llm = llm or LLMClient()
-        docs = load_documents(parser=config.parser)
+        self.documents: list[Document] = [
+            *load_documents(parser=config.parser),
+            *extra_documents,
+        ]
         self.chunks: list[Chunk] = chunk_documents(
-            docs, config.chunking, config.chunk_size, config.overlap, config.context_headers
+            self.documents,
+            config.chunking,
+            config.chunk_size,
+            config.overlap,
+            config.context_headers,
         )
         self.embedder = get_embedder()
         self.store = VectorStore(self.embedder)

@@ -118,8 +118,17 @@ class ApiEmbedder:
         return _normalise(np.array(vectors, dtype=np.float32))
 
 
+# The vectors of each cache file, shared by all embedders of one Python session. Two
+# pipelines in one notebook then embed a text once, not once per pipeline.
+_STORES: dict[Path, dict[str, np.ndarray]] = {}
+
+
 class CachedEmbedder:
-    """Wrap an embedder and keep vectors on disk, so texts are embedded once."""
+    """Wrap an embedder and keep its vectors, so that every text is embedded once.
+
+    The vectors are kept in memory, shared by all embedders of the same model in this
+    session, and in a file in ``data/cache/index``, which later sessions read.
+    """
 
     def __init__(self, inner: Any) -> None:
         """Load earlier vectors of the same model from ``data/cache/index``.
@@ -131,10 +140,12 @@ class CachedEmbedder:
         self.name = inner.name
         slug = hashlib.sha1(inner.name.encode()).hexdigest()[:10]
         self.path: Path = INDEX_DIR / f"embeddings_{slug}.npz"
-        self._store: dict[str, np.ndarray] = {}
-        if self.path.exists():
-            data = np.load(self.path)
-            self._store = {k: data[k] for k in data.files}
+        if self.path not in _STORES:
+            _STORES[self.path] = {}
+            if self.path.exists():
+                data = np.load(self.path)
+                _STORES[self.path] = {k: data[k] for k in data.files}
+        self._store = _STORES[self.path]
 
     def embed(self, texts: list[str]) -> np.ndarray:
         """Return cached vectors and compute only the missing ones."""

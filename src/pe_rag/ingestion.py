@@ -11,6 +11,7 @@ Two PDF parsers are offered so that walkthrough W3 can compare them:
 from __future__ import annotations
 
 import csv
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -19,6 +20,8 @@ from pe_rag.config import CORPUS_DIR, COURSE_DATE, MANIFEST_PATH
 
 # File extensions that ``Document.from_file`` can read, and their format names.
 FILE_FORMATS = {".pdf": "pdf", ".docx": "docx", ".md": "md", ".txt": "md"}
+# A document ID is cited in square brackets, so it holds letters, digits, ".", "_", "-".
+_NOT_IN_AN_ID = re.compile(r"[^\w.\-]+")
 
 
 @dataclass
@@ -61,8 +64,9 @@ class Document:
     def from_file(cls, path: Path, doc_type: str = "own") -> Document:
         """Read one of your own files into a document with neutral metadata.
 
-        The file name becomes the document ID and the title; the format follows
-        the file extension (see ``FILE_FORMATS``).
+        The file name without its extension becomes the title and, with spaces
+        and brackets replaced by underscores, the document ID. The format
+        follows the file extension (see ``FILE_FORMATS``).
 
         Args:
             path: The file to read.
@@ -72,13 +76,17 @@ class Document:
             The document with its extracted text.
 
         Raises:
-            ValueError: If the file extension is not supported.
+            ValueError: If the file extension is not supported or the file cannot be read.
         """
         fmt = FILE_FORMATS.get(path.suffix.lower())
         if fmt is None:
             raise ValueError(f"unsupported file type {path.suffix!r}: use {sorted(FILE_FORMATS)}")
+        try:
+            text = read_document(path, fmt)
+        except Exception as exc:  # the PDF and DOCX libraries raise many kinds of errors
+            raise ValueError(f"cannot read {path.name} ({type(exc).__name__})") from exc
         return cls(
-            doc_id=path.stem,
+            doc_id=_NOT_IN_AN_ID.sub("_", path.stem).strip("_") or "document",
             title=path.stem,
             doc_type=doc_type,
             fmt=fmt,
@@ -88,7 +96,7 @@ class Document:
             has_table=False,
             has_figure=False,
             path=path,
-            text=read_document(path, fmt),
+            text=text,
         )
 
 

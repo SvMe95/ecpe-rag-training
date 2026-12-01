@@ -10,9 +10,6 @@ All company data is fictional. Varnholt Power Modules, its products, lots, docum
 measurements were invented for this training. The values are realistic, but they are not for
 engineering use.
 
-> **Status on 1 December 2026.** Notebook 00 is complete. The walkthroughs W1 to W6 run from the
-> first to the last cell; their texts are being revised for the live models of the course.
-
 ## Start here
 
 You need a laptop with a browser and a Google account. Open notebook 00 in Google Colab and
@@ -87,4 +84,4 @@ pipeline is plain Python without a framework, so that every step is visible.
 - **Fully offline.** Set `TRAINING_OFFLINE=1` in `.env`.
 
 The section "Going further" at the end of each notebook names next steps for your own use
-case, and walkthrough W6 runs the pipeline on your own documents.
+case, and walkthrough W6 runs the pipeline on a document of your own.

@@ -43,7 +43,7 @@ optimise, colour); code identifiers keep the names of their libraries.
 | Metadata filter | A condition on metadata, for example "product SH1200 and status current", applied before ranking. |
 | Revision | A version of a controlled document. The current revision replaces all superseded ones. |
 | Embedding | A vector of numbers that represents the meaning of a text. |
-| Embedding model | The model that computes embeddings. The course uses all-MiniLM-L6-v2, run locally with ONNX Runtime. |
+| Embedding model | The model that computes embeddings. With the API key of the course it is text-embedding-3-small from the OpenAI API, with 1,536 numbers per text; the offline mode uses all-MiniLM-L6-v2, run locally with ONNX Runtime, with 384 numbers per text. |
 | Cosine similarity | The similarity of two embeddings: 1 for the same direction, around 0 for unrelated texts. |
 | Vector store | The component that keeps embeddings with their chunks and finds the nearest ones for a query. Here it is a small in-process NumPy implementation. |
 | Approximate nearest neighbour search | A fast search that finds almost all of the nearest vectors, for example with an HNSW graph. It matters for millions of chunks, not for this corpus. |

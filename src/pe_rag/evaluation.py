@@ -118,11 +118,14 @@ def mean(rows: list[dict[str, Any]], key: str) -> float:
     return sum(r[key] for r in rows) / max(1, len(rows))
 
 
+# The grades as a list of allowed values: every endpoint with structured output accepts
+# an enum, while range keywords such as "minimum" are not supported everywhere.
+_GRADE = {"type": "integer", "enum": [1, 2, 3, 4, 5]}
 JUDGE_VERDICT = {
     "type": "object",
     "properties": {
-        "faithfulness": {"type": "integer", "minimum": 1, "maximum": 5},
-        "correctness": {"type": "integer", "minimum": 1, "maximum": 5},
+        "faithfulness": _GRADE,
+        "correctness": _GRADE,
         "rationale": {"type": "string"},
     },
     "required": ["faithfulness", "correctness", "rationale"],
@@ -165,9 +168,23 @@ def judge_answer(
     try:
         verdict = json.loads(result.text)
     except json.JSONDecodeError:
-        verdict = {"faithfulness": 1, "correctness": 1, "rationale": "invalid JSON"}
-    verdict["source"] = result.source
-    return verdict
+        verdict = None
+    if not isinstance(verdict, dict):
+        verdict = {"rationale": "the judge returned no valid JSON object"}
+    return {
+        "faithfulness": _grade(verdict.get("faithfulness")),
+        "correctness": _grade(verdict.get("correctness")),
+        "rationale": str(verdict.get("rationale", "")),
+        "source": result.source,
+    }
+
+
+def _grade(value: Any) -> int:
+    """Return a grade from 1 to 5; a missing or unreadable grade counts as 1."""
+    try:
+        return min(5, max(1, int(value)))
+    except (TypeError, ValueError):
+        return 1
 
 
 def citation_accuracy(cited: list[str], relevant: set[str]) -> float:

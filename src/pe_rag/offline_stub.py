@@ -79,6 +79,9 @@ _STOPWORDS = set(
     ]
 )
 _DOC_HEADER = re.compile(r"^\[([A-Z0-9]+-\d{3}-[A-Z])\]", re.MULTILINE)
+# After "Context:", a block starts the context or follows a blank line; its ID may be a
+# file name.
+_BLOCK_START = re.compile(r"(?:^Context:\n|\n\n)\[(\w[\w.\-]*)\] ", re.MULTILINE)
 _LOT = re.compile(r"\bL\d{4}-\d{3}\b")
 _COUNTER: dict[str, int] = {}
 
@@ -115,6 +118,24 @@ def _continues(previous: str, line: str) -> bool:
     return line.strip()[:1].islower() and not previous.lstrip().startswith(("|", "#"))
 
 
+def _block_headers(text: str) -> list[re.Match[str]]:
+    """Find the lines that start a context block: ``[DOC-ID]`` at the start of a line.
+
+    Varnholt document IDs are recognised by their form. The ID of a document of
+    your own is its file name, so it is recognised by its place in a prompt of
+    ``build_messages``: after the line "Context:" or after a blank line. Every
+    further line that starts with one of these IDs, such as the context header
+    of a chunk, counts as a header too.
+    """
+    ids = set(_DOC_HEADER.findall(text))
+    if "Context:\n" in text:
+        ids |= set(_BLOCK_START.findall(text))
+    if not ids:
+        return []
+    names = "|".join(re.escape(doc_id) for doc_id in sorted(ids, key=len, reverse=True))
+    return list(re.finditer(rf"^\[({names})\]", text, re.MULTILINE))
+
+
 def _context_sentences(text: str) -> list[tuple[int, str, list[str]]]:
     """Split a context of ``[DOC-ID]`` blocks into (block rank, doc_id, sentence lines).
 
@@ -125,7 +146,7 @@ def _context_sentences(text: str) -> list[tuple[int, str, list[str]]]:
     several lines comes back as the list of its pieces, one per line.
     """
     sentences: list[tuple[int, str, list[str]]] = []
-    matches = list(_DOC_HEADER.finditer(text))
+    matches = _block_headers(text)
     for rank, match in enumerate(matches):
         end = matches[rank + 1].start() if rank + 1 < len(matches) else len(text)
         block = text[match.end() : end].split("Question:")[0]
@@ -248,12 +269,18 @@ def _closed_book(question: str, temperature: float) -> str:
         # Simulated hallucination: fluent, confident and wrong. The real values
         # are in the fictional corpus, which a plain model has never seen.
         claims = []
-        if "junction" in low or "temperature" in low:
+        if "resistance" in low:
+            claims.append("a typical on-resistance of 1.9 mΩ")
+        elif "junction" in low or "temperature" in low:
             claims.append("a maximum junction temperature of 150 °C")
         if "die attach" in low or "die-attach" in low or "attach" in low:
             claims.append("a lead-free solder die attach")
         if not claims:
             claims.append("an operating range that matches industry standard modules")
+        value = _VALUE.search(claims[0])
+        if value and re.search(r"\bnumber\b.*\bonly\b", low):
+            # Pressed for a number, the stand-in gives the bare value, as a model would.
+            return f"{LABEL} Simulated closed-book answer: {value.group(0)}"
         return (
             f"{LABEL} Simulated closed-book answer: the Varnholt module is specified "
             f"with {' and '.join(claims)}."
@@ -323,9 +350,12 @@ def _structured(schema: dict[str, Any], messages: list[dict[str, Any]]) -> str:
             record = {k: record.get(k, _fill_field(k, v, text)) for k, v in props.items()}
         return json.dumps(record)
     if name == "judge_verdict":
-        answer = re.search(r"Answer:\s*(.+?)(?:\n[A-Z][a-z]+:|\Z)", text, re.S)
-        reference = re.search(r"Reference answer:\s*(.+?)(?:\n[A-Z][a-z]+:|\Z)", text, re.S)
-        context = re.search(r"Context:\s*(.+?)(?:\nAnswer:|\Z)", text, re.S)
+        # The three parts of the judge prompt of evaluation.judge_answer, each up to the
+        # next label: the answer must not include the reference answer that follows it.
+        flags = re.S | re.M
+        context = re.search(r"^Context:\s*(.+?)(?=^Answer:|\Z)", text, flags)
+        answer = re.search(r"^Answer:\s*(.+?)(?=^Reference answer:|\Z)", text, flags)
+        reference = re.search(r"^Reference answer:\s*(.+)\Z", text, flags)
         a = _terms(answer.group(1)) if answer else set()
         r = _terms(reference.group(1)) if reference else set()
         c = _terms(context.group(1)) if context else set()
@@ -492,7 +522,7 @@ def respond(payload: dict[str, Any]) -> dict[str, Any]:
     if payload.get("response_format"):
         return {"text": _structured(payload["response_format"], messages), "tool_calls": []}
     user = _last_user_text(messages)
-    if _DOC_HEADER.search(user):
+    if _block_headers(user):
         return {"text": extractive_answer(_question_of(user), user), "tool_calls": []}
     refusal = _refusal_rule(messages)
     if refusal:
