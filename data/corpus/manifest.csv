@@ -1,0 +1,48 @@
+# Fictional training data - not for engineering use. Varnholt Power Modules GmbH is an invented company; all documents are synthetic.
+doc_id,title,doc_type,format,product,revision,valid_from,has_table,has_figure,path
+DS-001-A,"SH750 SiC MOSFET half-bridge module, preliminary datasheet",datasheet,pdf,SH750,A,2025-03-01,true,true,DS-001-A.pdf
+DS-001-B,"SH750 SiC MOSFET half-bridge module, datasheet",datasheet,pdf,SH750,B,2026-02-15,true,true,DS-001-B.pdf
+DS-002-A,"SH1200 SiC MOSFET half-bridge module, preliminary datasheet",datasheet,pdf,SH1200,A,2025-05-01,true,true,DS-002-A.pdf
+DS-002-B,"SH1200 SiC MOSFET half-bridge module, datasheet",datasheet,pdf,SH1200,B,2026-04-01,true,true,DS-002-B.pdf
+DS-003-C,"IH1200 IGBT half-bridge module family, datasheet",datasheet,pdf,IH1200,C,2025-11-10,true,true,DS-003-C.pdf
+AN-001-A,Application note: steady-state junction temperature estimation,application_note,pdf,ALL,A,2026-03-01,true,true,AN-001-A.pdf
+PS-101-B,Process specification: silver sinter die attach,process_specification,pdf,SH750;SH1200,B,2025-09-15,true,false,PS-101-B.pdf
+PS-101-C,Process specification: silver sinter die attach,process_specification,pdf,SH750;SH1200,C,2026-06-01,true,true,PS-101-C.pdf
+PS-102-D,Process specification: vacuum solder die attach,process_specification,pdf,IH1200,D,2025-10-01,true,true,PS-102-D.pdf
+PS-103-F,Process specification: wire and ribbon bonding,process_specification,pdf,SH750;SH1200;IH1200,F,2026-05-04,true,false,PS-103-F.pdf
+PS-104-B,Specification: incoming inspection of DBC and AMB substrates,process_specification,pdf,SH750;SH1200;IH1200,B,2025-12-01,true,false,PS-104-B.pdf
+PS-105-C,Process specification: silicone gel encapsulation,process_specification,pdf,SH750;SH1200;IH1200,C,2026-02-01,true,false,PS-105-C.pdf
+PS-106-D,Test specification: end-of-line electrical test,process_specification,pdf,SH750;SH1200;IH1200,D,2025-11-01,true,false,PS-106-D.pdf
+PS-106-E,Test specification: end-of-line electrical test,process_specification,pdf,SH750;SH1200;IH1200,E,2026-07-15,true,false,PS-106-E.pdf
+PS-107-A,Reliability qualification plan for power modules,process_specification,pdf,SH750;SH1200;IH1200,A,2025-08-01,true,false,PS-107-A.pdf
+WI-201-C,Work instruction: sinter press SP-02 set-up and daily check,work_instruction,docx,SH750;SH1200,C,2026-06-01,true,false,WI-201-C.docx
+WI-202-B,"Work instruction: wire bonder changeover, pull and shear test",work_instruction,docx,SH750;IH1200,B,2026-05-04,true,false,WI-202-B.docx
+WI-203-A,Work instruction: gel dispensing and vacuum degassing,work_instruction,md,SH750;SH1200;IH1200,A,2026-08-05,true,false,WI-203-A.md
+WI-204-D,Work instruction: daily golden-unit check of EOL tester ET-03,work_instruction,md,SH750;SH1200;IH1200,D,2026-07-15,true,false,WI-204-D.md
+WI-205-A,Work instruction: ESD protection and handling of SiC modules,work_instruction,md,SH750;SH1200,A,2025-10-01,false,false,WI-205-A.md
+WI-206-B,Work instruction: thermal paste application and mounting of IH1200,work_instruction,docx,IH1200,B,2025-11-10,true,false,WI-206-B.docx
+WI-207-A,Work instruction: scanning acoustic microscopy of sinter layers,work_instruction,md,SH750;SH1200,A,2026-06-01,true,false,WI-207-A.md
+8D-301-A,"8D report: wire bond lift-off after power cycling, SH750 lot L2603-014",8d_report,pdf,SH750,A,2026-05-04,true,true,8D-301-A.pdf
+8D-302-A,"8D report: sinter layer delamination, SH1200 lots L2604-022 and L2604-023",8d_report,pdf,SH1200,A,2026-06-20,true,true,8D-302-A.pdf
+8D-303-A,"8D report: partial discharge failures at EOL, IH1200-600 lot L2607-031",8d_report,pdf,IH1200,A,2026-08-25,false,true,8D-303-A.pdf
+8D-304-A,"8D report: gate threshold drift after HTGB, SH1200 qualification",8d_report,pdf,SH1200,A,2026-03-30,true,false,8D-304-A.pdf
+8D-305-A,"8D report: solder voids above limit, IH1200-450 lot L2605-019",8d_report,pdf,IH1200,A,2026-06-12,true,false,8D-305-A.pdf
+FA-306-A,Failure analysis report: SH750 field return CR-2026-0142,failure_analysis_report,pdf,SH750,A,2026-07-08,true,true,FA-306-A.pdf
+FA-307-A,"Failure analysis report: DBC substrate cracks after temperature cycling, IH1200",failure_analysis_report,pdf,IH1200,A,2025-10-20,true,true,FA-307-A.pdf
+FM-401-B,Process FMEA excerpt: silver sintering,fmea_excerpt,pdf,SH750;SH1200,B,2026-06-01,true,false,FM-401-B.pdf
+FM-402-A,Process FMEA excerpt: wire and ribbon bonding,fmea_excerpt,pdf,SH750;SH1200;IH1200,A,2026-05-04,true,false,FM-402-A.pdf
+FM-403-A,Process FMEA excerpt: encapsulation and end-of-line test,fmea_excerpt,docx,SH750;SH1200;IH1200,A,2026-08-25,true,false,FM-403-A.docx
+FM-404-A,Design FMEA excerpt: SH1200 thermal path,fmea_excerpt,pdf,SH1200,A,2026-04-01,true,false,FM-404-A.pdf
+QR-501-A,Qualification report: SH750,test_report,pdf,SH750,A,2026-01-30,true,true,QR-501-A.pdf
+QR-502-A,Qualification report: SH1200,test_report,pdf,SH1200,A,2026-03-20,true,true,QR-502-A.pdf
+QR-503-A,Qualification report: IH1200 family,test_report,pdf,IH1200,A,2025-12-15,true,false,QR-503-A.pdf
+QR-504-A,"Test report: power cycling of aluminium wire versus copper ribbon, SH750",test_report,pdf,SH750,A,2026-09-10,true,true,QR-504-A.pdf
+QR-505-A,Test report: requalification after sinter process change PS-101 Rev B to Rev C,test_report,pdf,SH750;SH1200,A,2026-05-25,true,false,QR-505-A.pdf
+ML-601-A,Maintenance log 2026: sinter press SP-02 and drying oven DO-01,maintenance_log,pdf,SH750;SH1200,A,2026-01-01,true,false,ML-601-A.pdf
+ML-602-A,Maintenance log 2026: wire bonder WB-04,maintenance_log,pdf,SH750;IH1200,A,2026-01-01,true,false,ML-602-A.pdf
+ML-603-A,Maintenance log 2026: vacuum potting line VP-01,maintenance_log,md,SH750;SH1200;IH1200,A,2026-01-01,true,false,ML-603-A.md
+ML-604-A,Calibration log 2026: EOL tester ET-03,maintenance_log,md,SH750;SH1200;IH1200,A,2026-01-01,true,false,ML-604-A.md
+ML-605-A,Maintenance log 2026: vacuum reflow oven RO-01,maintenance_log,docx,IH1200,A,2026-01-01,true,false,ML-605-A.docx
+SQ-701-B,"Supplier quality agreement: SiC MOSFET dies, supplier S-01",supplier_quality_agreement,pdf,SH750;SH1200,B,2026-04-15,true,false,SQ-701-B.pdf
+SQ-702-A,"Supplier quality agreement: DBC and AMB substrates, supplier S-02",supplier_quality_agreement,docx,SH750;SH1200;IH1200,A,2025-12-01,true,false,SQ-702-A.docx
+SQ-703-A,"Supplier quality agreement: silver sinter paste AgS-80, supplier S-03",supplier_quality_agreement,md,SH750;SH1200,A,2025-09-15,true,false,SQ-703-A.md

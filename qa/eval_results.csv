@@ -1,0 +1,3 @@
+config,recall_at_5,hit_rate_at_5,mrr,ndcg_at_5,superseded_first,offline,embedding_backend,reranker,produced_by
+baseline,0.900,0.925,0.748,0.767,0.100,1,all-MiniLM-L6-v2 (local ONNX),none,04_evaluation
+improved,0.975,1.000,0.910,0.912,0.000,1,all-MiniLM-L6-v2 (local ONNX),lexical fallback reranker (no model),04_evaluation

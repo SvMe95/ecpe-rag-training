@@ -1,0 +1,25 @@
+# Python and tooling
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Secrets: never commit your real configuration
+.env
+
+# Large or machine-specific caches (downloaded models, built indexes) and run outputs
+# (agent traces, answers recorded with TRAINING_RECORD=1)
+data/cache/models/
+data/cache/index/
+data/cache/traces/
+data/cache/llm/
+# Pages and tables of the corpus PDFs, rendered again when the slide decks are built
+data/cache/slide_pages/
+
+# Intermediate slide build files
+slides/build/
+
+# Delivery archive parts copied into the repository folder on the course laptop
+/delivery/

@@ -1,0 +1,143 @@
+# Code tour
+
+This tour lists the code that each afternoon walkthrough opens, in the order of its steps. Use it
+during the walkthroughs to find a function on your own screen, and after the course to read the
+repository without a presenter.
+
+Every function in the tables can be printed with its file and its current line numbers from any
+notebook or Python session:
+
+```python
+from pe_rag.walkthrough import show_code
+
+show_code("llm", "LLMClient.chat")  # module name, then function, class or Class.method
+```
+
+`show_code` reads the file without running it. Long definitions are cut after 40 lines, with a
+note that names the line where the rest continues; `max_lines=70` shows more.
+
+## The package in reading order
+
+All code is plain Python in `src/pe_rag/`, one module per pipeline step, with docstrings and
+comments written for readers with limited Python experience.
+
+| Module | Lines | What it does | First seen in |
+|---|---|---|---|
+| `config.py` | about 260 | Reads the settings from the environment, `.env` and `course.env` into one `Settings` object and finds the API key without ever printing it | Setup |
+| `session.py` | about 70 | Starts a notebook session: finds the key, asks the endpoint whether it accepts it, and decides between live and offline | Setup |
+| `colab.py` | about 150 | Installs the course package into a Google Colab runtime and keeps every package that is already installed | Setup |
+| `llm.py` | about 560 | The only client for model calls: live endpoint, response cache or offline stand-in. It adapts once per session to what the endpoint accepts, counts tokens for the cost estimate and explains errors in plain words | Setup, W1 |
+| `offline_stub.py` | about 500 | The deterministic stand-in that answers without an endpoint; every text answer starts with `[OFFLINE STUB]`, and every reply reports the source `stub` | W1 |
+| `ingestion.py` | about 260 | Reads PDF, DOCX and Markdown files: a naive and a table-aware PDF parser | W1, W3 |
+| `chunking.py` | about 240 | Fixed-size, recursive and structure-aware chunking, context headers | W2, W3 |
+| `embeddings.py` | about 180 | Turns texts into vectors with the local ONNX model or an embedding endpoint | W2 |
+| `vectorstore.py` | about 110 | Keeps the vectors in memory, searches them and applies metadata filters | W2, W3 |
+| `retrieval.py` | about 180 | BM25, hybrid search and reciprocal rank fusion | W3 |
+| `reranking.py` | about 120 | Scores the first candidates again with a cross-encoder or a lexical fallback | W3 |
+| `generation.py` | about 80 | The system prompt, the prompt assembly and the abstention rule | W1, W2 |
+| `pipeline.py` | about 120 | Puts the steps together from a configuration: `NAIVE` and `IMPROVED` | W2, W3, W4 |
+| `evaluation.py` | about 190 | Test set, retrieval metrics, LLM-as-a-judge and judge validation | W2, W4 |
+| `tools.py` | about 410 | The four agent tools with their JSON schemas | W5, W6 |
+| `agent.py` | about 320 | The agent loop with allowlist, confirmation, step limit, injection screen and output check | W5 |
+| `tracing.py` | about 100 | Records model calls, tool calls and the output check with status, time and tokens | W5 |
+| `checks.py` | about 30 | The checkpoint helper of the notebooks | all |
+| `walkthrough.py` | about 80 | `show_code`, the code viewer used in the notebooks | all |
+| `compat.py` | about 330 | The compatibility report: tries every feature the course needs against an endpoint, for instructors and for your own provider | Setup |
+| `download_models.py` | about 120 | Downloads the local embedding model for the offline mode | after the course |
+
+The unit tests in `tests/` show how each function is meant to be called, for example
+`tests/test_metrics.py` for the retrieval metrics.
+
+## Setup
+
+Notebook `notebooks/00_setup_check.ipynb`, the first 25 minutes of the afternoon.
+
+| Step | Code to open | What to look for |
+|---|---|---|
+| S1 | none: the cell itself is the code | The computer that answers is a rented Linux machine in a data centre, not your laptop. |
+| S2 | none: `git clone` is a shell command | The repository holds text only: code, documents and notebooks, no models. |
+| S3 | `show_code("colab", "install_packages")` | The list of installed packages becomes a constraint file, so pip adds what is missing and replaces nothing that is in use. |
+| S4 | `show_code("session", "start_session")` | The session finds the key, asks the endpoint once whether it accepts it and falls back to the offline mode otherwise. `show_code("config", "find_api_key")` shows the three places where the key is looked for. |
+| S5 | `show_code("llm", "LLMClient.chat")` | Four of the five checks send one request each; the reply names its source, the model, the time and the tokens. |
+
+## W1 Language model basics
+
+Notebook `notebooks/01_llm_basics.ipynb`, theory module T1.
+
+| Step | Code to open | What to look for |
+|---|---|---|
+| W1.1 | `show_code("llm", "LLMClient.chat")` | Every model call of the day goes through this one method. Its arguments are the messages, the temperature, an optional response format and optional tools; the result names its source: live endpoint, response cache or offline stand-in. |
+| W1.2 | the same method | The temperature is only an argument, passed to the endpoint unchanged. |
+| W1.3 | the same method | The JSON schema travels as the `response_format` argument. |
+| W1.4 | `show_code("ingestion", "load_documents")` | Reads the 46 documents listed in `data/corpus/manifest.csv`; in W2 they become the context that grounds the answers. |
+| W1.5 | `show_code("generation", "ABSTAIN")` | The fixed sentence for missing information, defined once and written into the system prompt. |
+
+## W2 A first RAG pipeline
+
+Notebook `notebooks/02_first_rag.ipynb`, theory module T2.
+
+| Step | Code to open | What to look for |
+|---|---|---|
+| W2.1 | `show_code("chunking", "chunk_documents")` | Hands each document to the chosen strategy; fixed-size chunks cut where the character count ends, even inside a table. |
+| W2.2 | `show_code("vectorstore", "VectorStore.add")` | Embeds the chunks and keeps the vectors in a matrix in memory. |
+| W2.3 | `show_code("vectorstore", "VectorStore.search")` | Compares the question vector with every chunk vector by cosine similarity and applies optional filters. The ten hits of the step show a near miss on the word pressure and the superseded PS-101-B at ranks 9 and 10, which the filter of W3.3 removes. |
+| W2.4 | `show_code("generation", "build_messages")`, then `show_code("pipeline", "RagPipeline.answer")` | `build_messages` puts the rules, the passages, each starting with its document ID, and the question into one prompt. `RagPipeline.answer` runs the query pipeline in one call, retrieve and then `generate_answer`; W3.6 and W4 use it. |
+| W2.5 | `show_code("evaluation", "citation_accuracy")` | The share of cited documents that the test set lists as relevant. |
+| W2.6 | `show_code("generation", "format_context")` | Writes every retrieved chunk into the prompt as one block that starts with its document ID, so the prompt, and its cost, grows with k. |
+| W2.7 | `show_code("generation", "generate_answer")` | Asks the model at temperature 0 and extracts the citations. The notebook calls it only when the best retrieval score reaches the threshold; below it, the small function `answer_or_abstain` in the step returns the fixed sentence. On all 46 test questions the same threshold abstains on five answerable questions and answers two unanswerable ones: a coarse guard. |
+
+## W3 Better retrieval
+
+Notebook `notebooks/03_better_retrieval.ipynb`, theory module T3.
+
+| Step | Code to open | What to look for |
+|---|---|---|
+| W3.1 | `show_code("ingestion", "read_pdf_table_aware")` | Reads the tables of a page first and writes each row with all its cells, empty ones included, under the header row, so every value keeps its column. |
+| W3.2 | `show_code("chunking", "add_context_header")` | Adds document, product and revision to the text of every chunk. |
+| W3.3 | `show_code("vectorstore", "matches_filters")` | Checks the metadata of a chunk, for example the product and whether the revision is current, before it is ranked. |
+| W3.4 | `show_code("retrieval", "HybridRetriever")` | Runs the dense search and BM25, then fuses their ranks. |
+| W3.5 | `show_code("reranking", "rerank")` | Scores every candidate again and keeps the best `top_n`. |
+| W3.6 | `show_code("pipeline", "RagPipeline.retrieve")` | The order of the improved retrieval: filters, hybrid search, reranking. |
+| W3.7 | `show_code("retrieval", "reciprocal_rank_fusion")` | Each list votes with its ranks; no score calibration between lists is needed. The step scores the vague question and the fused list with `recall_at_k` and `reciprocal_rank` of `evaluation.py`. |
+
+## W4 Evaluation
+
+Notebook `notebooks/04_evaluation.ipynb`, theory module T4.
+
+| Step | Code to open | What to look for |
+|---|---|---|
+| W4.1 | `show_code("evaluation", "load_testset")` | Reads `data/eval/testset.csv`; every question names its relevant documents. |
+| W4.2 | `show_code("evaluation", "evaluate_retrieval")` | Computes hit rate, recall@k, MRR, nDCG and "superseded first" per answerable question; each metric is a short, tested function. |
+| W4.3 | `show_code("evaluation", "reciprocal_rank")` | One over the rank of the first relevant document: a source that moves from rank 2 to rank 1 adds 0.5, which is why the MRR shows the largest gap. |
+| W4.4 | `show_code("pipeline", "PipelineConfig")` | All settings of a pipeline in one place; `with_changes` copies a configuration with one setting changed, which the step does for seven settings in turn. |
+| W4.5 | `show_code("evaluation", "cohen_kappa")` | Agreement between the judge and the expert grades, corrected for chance. |
+
+## W5 Agentic RAG
+
+Notebook `notebooks/05_agentic_rag.ipynb`, theory module T5.
+
+| Step | Code to open | What to look for |
+|---|---|---|
+| W5.1 | `show_code("tools", "get_lot_test_results")` | Validates the lot ID and opens the database read-only, whatever the model asks for. |
+| W5.2 | `show_code("agent", "Agent.run")` | The loop ends when the model answers without a tool call or at the step limit; `_run_tool` checks allowlist and confirmation and screens every result, and `_record_tool_call` adds the call to the trace and to the steps of the run. `_finish` runs `check_output` on the final answer and adds a warning note when it names no source. |
+| W5.3 | `show_code("tracing", "Tracer.record")` | One row per model call, tool call and output check, with inputs, output, status, duration and tokens; `save_jsonl` writes the rows to a file. |
+| W5.4 | `show_code("agent", "PresetConfirmer")` | The confirmation is decided in code; in a live setting `ask_in_console` asks the person. |
+| W5.5 | `show_code("agent", "Agent.__init__")` | The allowlist is an argument of the agent: least privilege in one line. |
+| W5.6 | `show_code("agent", "screen_for_injection")` | Removes instruction-like text from every string of a tool result before the model sees it, but only in the known phrasings of `INJECTION_PATTERNS`; the modify cell shows a reworded line that passes. |
+
+## W6 Your own use case
+
+Notebook `notebooks/06_capstone.ipynb`, theory module T6.
+
+| Step | Code to open | What to look for |
+|---|---|---|
+| W6.1 | `show_code("config", "Settings")` | Three lines of `.env` change for your own endpoint: `LLM_BASE_URL`, `LLM_MODEL` and `LLM_API_KEY`. |
+| W6.2 | `show_code("ingestion", "Document.from_file")` | Any PDF, DOCX or Markdown file becomes a document; the file name becomes its ID. |
+| W6.3 | `show_code("evaluation", "evaluate_retrieval")` | The function of W4: every question that names its source documents is searched and scored; questions without sources are skipped. |
+| W6.4 | `show_code("tools", "ToolSpec")` | Name, function, description, JSON schema of the parameters and whether a person must confirm: everything the agent needs to offer a new tool. The new function checks its lot ID with `LOT_ID_PATTERN`, as `get_lot_test_results` does. |
+
+## After the course
+
+The "Going further" section at the end of each notebook suggests what to build next, from your
+own test questions to a new tool. `docs/glossary.md` explains the terms, and the appendix of the
+theory deck repeats the most important ones.
