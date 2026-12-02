@@ -125,8 +125,13 @@ dates.
 
 | Term | Meaning in this course |
 |---|---|
-| `.env` | The settings file in the course folder: the model endpoint (`LLM_BASE_URL`), the model name (`LLM_MODEL`), the API key (`LLM_API_KEY`) and switches such as `TRAINING_OFFLINE`. It stays on the laptop and is never shared or committed; `.env.example` lists every setting with a comment. |
-| Offline mode | `TRAINING_OFFLINE=1`: LLM calls are answered from the response cache or the offline stub. No network and no API key are needed. |
+| Google Colab | The browser service of Google in which the afternoon runs. Each notebook gets a runtime, a rented computer in a Google data centre that starts empty: the setup cells copy the course code onto it and install the packages. |
+| Colab secret | A value stored in the Colab account and handed to a notebook only on request. The key of the course lives in the secret `LLM_API_KEY`, so it never appears in a notebook. |
+| `course.env` | The settings file of the course day: the endpoint, the models and their list prices. It holds no key and applies only when neither the running process nor `.env` names an endpoint. |
+| `.env` | The settings file for work on your own computer: the model endpoint (`LLM_BASE_URL`), the model name (`LLM_MODEL`), the API key (`LLM_API_KEY`) and switches such as `TRAINING_OFFLINE`. It stays on the computer and is never shared or committed; `.env.example` lists every setting with a comment. |
+| Offline mode | `TRAINING_OFFLINE=1`, `OFFLINE = True` in the setup cell of a notebook, or no key: LLM calls are answered from the response cache or the offline stub, and texts are embedded by a small local model. No API key is needed. |
+| Reference run | The run of every notebook in the offline mode, saved in `notebooks/with_outputs/`. The slides quote its numbers, so a live run of the room can be compared with it. |
+| Plan B | Switching a notebook to the offline mode when the model provider cannot be reached, so the afternoon goes on with the reference run. |
 | Response cache | Live answers recorded in `data/cache/llm/` and replayed in offline mode. |
 | Offline stub | A deterministic stand-in for the language model. Every text answer starts with "[OFFLINE STUB]"; JSON answers carry no marker, so every reply also reports its source as `stub`. |
 | Checkpoint | A notebook cell that tests the result of a step and prints "Checkpoint passed" or what to fix. |
