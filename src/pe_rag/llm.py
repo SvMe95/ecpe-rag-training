@@ -157,6 +157,27 @@ def scrub(text: str) -> str:
     return _SECRET.sub("sk-[removed]", text)
 
 
+def _root_cause(exc: BaseException) -> BaseException:
+    """Follow the chain of an error back to the error that started it.
+
+    The client reports every network problem as a connection error; the error behind it
+    says what happened, for example a name that could not be resolved or a timeout.
+    """
+    seen = exc
+    for _ in range(10):  # chains are short; the limit guards against a cycle
+        earlier = seen.__cause__ or (None if seen.__suppress_context__ else seen.__context__)
+        if earlier is None:
+            break
+        seen = earlier
+    return seen
+
+
+def _malformed_key(exc: BaseException) -> bool:
+    """Return True if a request failed because the key holds a character it cannot send."""
+    cause = _root_cause(exc)
+    return isinstance(cause, UnicodeEncodeError) or "Illegal header value" in str(cause)
+
+
 def explain_error(exc: Exception, settings: Settings | None = None) -> str:
     """Translate an error of the endpoint into one plain sentence and what to do.
 
@@ -171,6 +192,12 @@ def explain_error(exc: Exception, settings: Settings | None = None) -> str:
     kind = type(exc).__name__
     status = getattr(exc, "status_code", None)
     text = scrub(str(exc))
+    if _malformed_key(exc):
+        return (
+            "The API key contains a character that a request cannot carry, often a dash "
+            "or a quotation mark that a word processor changed. Copy the key again from "
+            "its source into the secret."
+        )
     if kind == "AuthenticationError" or status == 401:
         return (
             "The endpoint did not accept the API key (401). Check that the key is "
@@ -193,9 +220,14 @@ def explain_error(exc: Exception, settings: Settings | None = None) -> str:
             "Too many requests at the same time (429). Wait half a minute and run the cell again."
         )
     if kind in ("APIConnectionError", "APITimeoutError"):
+        cause = _root_cause(exc)
+        if cause is not exc:
+            detail = scrub(f"{type(cause).__name__}: {cause}".strip().rstrip(":"))[:160]
+        else:
+            detail = "no answer in time" if kind == "APITimeoutError" else kind
         return (
-            f"No connection to {s.llm_base_url}. Check the network; a company network "
-            "may block this address."
+            f"No connection to {s.llm_base_url} ({detail}). Check the network; a "
+            "company network may block this address."
         )
     if isinstance(status, int) and status >= 500:
         return f"The endpoint reported an internal error ({status}). Run the cell again."
@@ -223,7 +255,7 @@ def check_endpoint(settings: Settings | None = None) -> tuple[str, str]:
         status = getattr(exc, "status_code", None)
         # Only a clear "no" counts. An endpoint without a model list answers 404 or 405
         # for every model, and that says nothing about the key.
-        if status in (401, 403):
+        if status in (401, 403) or _malformed_key(exc):
             return "key", explain_error(exc, s)
         if type(exc).__name__ in ("APIConnectionError", "APITimeoutError"):
             return "connection", explain_error(exc, s)

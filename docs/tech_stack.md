@@ -7,8 +7,10 @@ used in each case and why.
 How the versions were checked:
 
 - **Google Colab.** Read on 2026-12-01 from the package list that Colab publishes for its runtime
-  (repository `googlecolab/backend-info`, file `pip-freeze.txt`). Colab updates the runtime
-  without notice; step S3 of notebook 00 prints the versions a session really uses.
+  (repository `googlecolab/backend-info`, file `pip-freeze.txt`), and checked in a rehearsal
+  run on the same day. The two differed in `numpy`: the list names 2.1.3, the rehearsal runtime
+  brought 1.26.4. Colab updates the runtime without notice; step S3 of notebook 00 prints the
+  versions a session really uses.
 - **Your own computer.** Verified on 2026-11-25 against PyPI; release dates are the upload dates
   of the release files. `uv.lock` pins every version, and `requirements.txt` holds the same
   versions for installations with pip.
@@ -24,7 +26,7 @@ How the versions were checked:
 |---|---|---|
 | Google Colab, free CPU runtime | Linux with Python 3.13.18 | The rented computer that runs the notebooks; nothing is installed on the laptop |
 | `openai` | 2.54.0, preinstalled | Client for the Chat Completions and the embeddings interface |
-| `numpy` | 2.1.3, preinstalled | Vectors and the in-process vector store |
+| `numpy` | 1.26.4 or 2.1.3, preinstalled | Vectors and the in-process vector store |
 | `pandas` | 2.2.3, preinstalled | Tables in the walkthroughs |
 | `matplotlib` | 3.10.0, preinstalled | Comparison chart in walkthrough W4 |
 | `python-dotenv` | 1.2.4, preinstalled | Reads the settings files `course.env` and `.env` |
@@ -41,7 +43,11 @@ package in use would force a restart of the runtime. Both pdfplumber releases ex
 text from the 33 PDF files of the corpus.
 
 `pyproject.toml` holds `pypdf` below 7.2: that release joins the cells of a table row in one line,
-which changes what the naive parser of walkthrough W3 shows and the baseline numbers of W4.
+which changes what the naive parser of walkthrough W3 shows and the baseline numbers of W4. It
+accepts `numpy` from 1.26 on: the code uses no feature of numpy 2, and all seven notebooks give
+the numbers of the reference run with numpy 1.26.4, pandas 2.2.3, matplotlib 3.10.0 and
+openai 2.54.0. A higher lower bound would make pip replace the numpy of the runtime while the
+session has it loaded.
 
 In the offline mode, plan B of the course, Colab also installs `onnxruntime` and downloads the
 local embedding model (about 90 MB). `tokenizers` is preinstalled.

@@ -95,3 +95,9 @@ def test_find_api_key_never_asks_in_the_offline_mode(files, monkeypatch):
     monkeypatch.setattr(config.getpass, "getpass", lambda prompt: pytest.fail("asked for a key"))
     assert config.find_api_key() == ""
     assert "OFFLINE" in config.describe_settings()
+
+
+def test_a_copied_key_loses_quotes_line_breaks_and_invisible_characters():
+    from pe_rag.config import _clean_key
+
+    assert _clean_key(' "sk-proj-ab\u200bc\n de\u00a0f" ') == "sk-proj-abcdef"

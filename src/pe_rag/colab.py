@@ -27,6 +27,8 @@ NEEDED = ("pypdf", "pdfplumber", "docx")
 LOCAL_MODEL_PACKAGES = ("onnxruntime", "tokenizers")
 _PLAIN_VERSION = re.compile(r"^[0-9]+(\.[0-9A-Za-z]+)*([+][0-9A-Za-z.]+)?$")
 _PLAIN_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
+# What the last installation did, in one line, for the compatibility report.
+LAST_INSTALL = ""
 
 
 def installed() -> dict[str, str]:
@@ -70,10 +72,15 @@ def _pip(arguments: list[str], verbose: bool) -> bool:
     return result.returncode == 0
 
 
-def _install(arguments: list[str], before: dict[str, str], verbose: bool) -> None:
-    """Install with the preinstalled packages as constraint; without it if that fails."""
+def _install(arguments: list[str], before: dict[str, str], verbose: bool) -> bool:
+    """Install with the preinstalled packages as constraint; without it if that fails.
+
+    Returns:
+        True if pip kept every preinstalled package, False if it needed the second try.
+    """
     constraints = write_constraints(before)
-    if not _pip([*arguments, "--constraint", str(constraints)], verbose):
+    kept = _pip([*arguments, "--constraint", str(constraints)], verbose)
+    if not kept:
         print("Note: pip could not keep every preinstalled package; installing without limit.")
         if not _pip(arguments, verbose=True):
             raise RuntimeError(
@@ -81,16 +88,33 @@ def _install(arguments: list[str], before: dict[str, str], verbose: bool) -> Non
                 "runtime and run the cell again."
             )
     importlib.invalidate_caches()  # let this session see the new packages
+    return kept
+
+
+def _changed(before: dict[str, str], after: dict[str, str]) -> list[str]:
+    """Return the preinstalled packages whose version changed, as ``name old -> new``."""
+    return sorted(
+        f"{name} {before[name]} -> {version}"
+        for name, version in after.items()
+        if name in before and before[name] != version and name != "pe-rag"
+    )
+
+
+def _warn_if_in_use(changed: list[str]) -> None:
+    """Ask for a restart when pip replaced a package that this session already imported."""
+    in_use = [line.split()[0] for line in changed if line.split()[0] in sys.modules]
+    if in_use:
+        print(
+            f"Restart needed: pip replaced {', '.join(in_use)}, which this session has "
+            "already loaded. Choose Runtime > Restart session, then run the notebook again "
+            "from step S2."
+        )
 
 
 def _report(before: dict[str, str], after: dict[str, str]) -> list[str]:
     """Print what the installation added or changed and return the added packages."""
     added = [f"{name} {version}" for name, version in after.items() if name not in before]
-    changed = [
-        f"{name} {before[name]} -> {version}"
-        for name, version in after.items()
-        if name in before and before[name] != version and name != "pe-rag"
-    ]
+    changed = _changed(before, after)
     print(f"Added {len(added)} packages: {', '.join(sorted(added)) or 'none'}")
     if changed:
         print(f"Changed {len(changed)} preinstalled packages: {', '.join(sorted(changed))}")
@@ -114,19 +138,29 @@ def install_packages(verbose: bool = False) -> list[str]:
     Returns:
         The added packages as ``name version``; empty if nothing had to be installed.
     """
+    global LAST_INSTALL
     before = installed()
     ready = "pe-rag" in before and all(importlib.util.find_spec(n) for n in NEEDED)
     if ready:
         print("Packages ready: nothing to install.")
+        LAST_INSTALL = LAST_INSTALL or "nothing to install, the packages were in place"
         return []
     if verbose:
         print(f"{len(before)} packages are already installed on this computer.")
-    _install(["--editable", str(REPO_DIR)], before, verbose)
+    kept = _install(["--editable", str(REPO_DIR)], before, verbose)
     after = installed()
-    if verbose:
-        return _report(before, after)
+    changed = _changed(before, after)
     added = [f"{name} {version}" for name, version in after.items() if name not in before]
-    print(f"Packages ready: {len(added)} added, {len(before)} already installed.")
+    LAST_INSTALL = (
+        f"{len(added)} packages added; "
+        + (f"changed: {', '.join(changed)}" if changed else "no preinstalled package changed")
+        + ("" if kept else "; pip needed a second try without the constraint")
+    )
+    if verbose:
+        added = _report(before, after)
+    else:
+        print(f"Packages ready: {len(added)} added, {len(before)} already installed.")
+    _warn_if_in_use(changed)
     return added
 
 

@@ -19,6 +19,7 @@ def endpoint(monkeypatch, tmp_path):
     monkeypatch.setattr(config, "ENV_PATH", tmp_path / ".env")
     monkeypatch.setattr(config, "_KEY_SOURCE", "")
     monkeypatch.setattr(session, "_SET_BY_SESSION", False)
+    monkeypatch.setattr(session, "_REASON", "")
     yield server
     server.stop()
     config.os.environ.pop(
@@ -90,6 +91,26 @@ def test_an_unreachable_endpoint_gives_an_offline_session_and_keeps_the_key(
     out = capsys.readouterr().out
     assert settings.offline
     assert "No connection" in out and "Run this cell again" in out
+    # The reason names the error behind the connection error and appears in the summary.
+    assert "ConnectError" in session.offline_reason()
+    assert f"Why offline:     {session.offline_reason()}" in config.describe_settings(settings)
     monkeypatch.setenv("LLM_BASE_URL", endpoint.base_url)
     monkeypatch.setattr(config.getpass, "getpass", lambda prompt: pytest.fail("asked again"))
     assert not session.start_session().offline  # the key of the first run is still there
+
+
+def test_a_key_with_a_line_break_or_a_hidden_space_still_works(endpoint, monkeypatch):
+    typed(monkeypatch, ' "right-\u200bkey\n" ')  # as a copy from a mail can look
+    settings = session.start_session()
+    assert not settings.offline
+    assert settings.llm_api_key == "right-key"
+
+
+def test_the_reason_names_plan_b_and_is_empty_in_a_live_session(endpoint, monkeypatch):
+    typed(monkeypatch, "right-key")
+    settings = session.start_session(offline=True)
+    assert session.offline_reason() == session.PLAN_B
+    assert "Why offline:     plan B" in config.describe_settings(settings)
+    settings = session.start_session()
+    assert session.offline_reason() == ""
+    assert "Why offline" not in config.describe_settings(settings)

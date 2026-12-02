@@ -184,3 +184,55 @@ def test_the_compatibility_report_sends_nothing_offline(live, monkeypatch):
     report = compatibility_report()
     assert "Nothing was tested" in report
     assert endpoint.requests == []
+
+
+def test_the_compatibility_report_tests_live_after_an_offline_fallback(live, monkeypatch):
+    from pe_rag import config, session
+    from pe_rag.compat import compatibility_report
+
+    endpoint = live()
+    monkeypatch.setattr(config, "_LOCAL_HOSTS", set())  # check the mock like a remote API
+    monkeypatch.setenv("TRAINING_OFFLINE", "1")  # as the session start leaves it
+    monkeypatch.setattr(session, "_REASON", "No connection to the endpoint (ConnectError).")
+    report = compatibility_report()
+    assert "Why offline:     No connection" in report
+    for step in ("Name lookup", "Network", "HTTPS", "Key and model"):
+        assert f"{step:<22}ok" in report, step
+    assert "The endpoint answers now" in report
+    assert "Judge" in report and "FAILED" not in report
+    assert "/v1/models/mock-chat" in endpoint.lookups
+
+
+def test_the_compatibility_report_shows_where_the_way_to_the_endpoint_ends(live, monkeypatch):
+    from pe_rag import config, session
+    from pe_rag.compat import compatibility_report
+
+    live()
+    monkeypatch.setattr(config, "_LOCAL_HOSTS", set())
+    monkeypatch.setenv("LLM_BASE_URL", "http://127.0.0.1:9/v1")  # nothing listens there
+    monkeypatch.setenv("TRAINING_OFFLINE", "1")
+    monkeypatch.setattr(session, "_REASON", "No connection to the endpoint (ConnectError).")
+    report = compatibility_report()
+    assert f"{'Name lookup':<22}ok" in report
+    assert f"{'Network':<22}FAILED" in report
+    assert f"{'Key and model':<22}FAILED" in report
+    assert "Features              not tested" in report
+    assert "Chat rate limits" not in report
+
+
+def test_a_connection_error_names_the_error_behind_it(live):
+    import httpx
+    import openai
+
+    live()
+    error = openai.APIConnectionError(request=httpx.Request("GET", "https://example.invalid"))
+    error.__cause__ = httpx.ConnectError("[Errno -3] Temporary failure in name resolution")
+    text = explain_error(error, get_settings())
+    assert text.startswith("No connection to")
+    assert "ConnectError: [Errno -3] Temporary failure in name resolution" in text
+
+
+def test_a_key_with_a_character_a_request_cannot_carry_is_named(live):
+    live()
+    error = UnicodeEncodeError("ascii", "sk-a\u2013b", 4, 5, "ordinal not in range(128)")
+    assert "character that a request cannot carry" in explain_error(error, get_settings())

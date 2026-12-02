@@ -149,9 +149,18 @@ def get_settings() -> Settings:
     )
 
 
+# Characters that a copy from a web page, a mail or a document can hide in a key.
+_INVISIBLE = dict.fromkeys(map(ord, "\u200b\u200c\u200d\u2060\ufeff"))
+
+
 def _clean_key(key: str) -> str:
-    """Remove what a copy and paste often adds around a key: spaces and quotes."""
-    return key.strip().strip("\"'").strip()
+    """Remove what a copy and paste often adds to a key.
+
+    A key consists of letters, digits, ``-`` and ``_`` only. Spaces, line breaks,
+    quotes and invisible characters come from the copy, and a request with them fails
+    before it reaches the provider.
+    """
+    return "".join(key.translate(_INVISIBLE).split()).strip("\"'")
 
 
 def in_colab() -> bool:
@@ -250,13 +259,16 @@ def describe_settings(settings: Settings | None = None) -> str:
     else:
         embedding = f"{s.local_embedding_model} (local)"
     mode = "OFFLINE: answers come from the stand-in, no request leaves this computer"
-    return "\n".join(
-        [
-            f"Mode:            {mode if s.offline else 'live'}",
-            f"LLM endpoint:    {s.llm_base_url or '(not configured)'}{unused}",
-            f"LLM model:       {model}{unused if s.llm_model else ''}",
-            f"API key:         {key}",
-            f"Embedding model: {embedding}",
-            f"Settings from:   {s.origin or '(no endpoint configured)'}",
-        ]
-    )
+    lines = [
+        f"Mode:            {mode if s.offline else 'live'}",
+        f"LLM endpoint:    {s.llm_base_url or '(not configured)'}{unused}",
+        f"LLM model:       {model}{unused if s.llm_model else ''}",
+        f"API key:         {key}",
+        f"Embedding model: {embedding}",
+        f"Settings from:   {s.origin or '(no endpoint configured)'}",
+    ]
+    from pe_rag.session import offline_reason  # late import: session imports this module
+
+    if s.offline and offline_reason():
+        lines.insert(1, f"Why offline:     {offline_reason()}")
+    return "\n".join(lines)

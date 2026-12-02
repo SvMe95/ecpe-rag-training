@@ -14,13 +14,19 @@ from __future__ import annotations
 
 import json
 import platform
+import socket
 import sys
 import time
+import urllib.error
+import urllib.request
 from collections.abc import Callable
+from dataclasses import replace
 from datetime import UTC, datetime
 from importlib import metadata
 from typing import Any
+from urllib.parse import urlparse
 
+from pe_rag import colab
 from pe_rag.agent import Agent
 from pe_rag.chunking import Chunk
 from pe_rag.config import Settings, describe_settings, get_settings, in_colab
@@ -32,10 +38,12 @@ from pe_rag.llm import (
     LLMClient,
     _Adaptation,
     adaptations,
+    check_endpoint,
     explain_error,
     scrub,
     usage_summary,
 )
+from pe_rag.session import PLAN_B, offline_reason
 from pe_rag.tools import tool_schemas
 from pe_rag.vectorstore import SearchHit
 
@@ -83,12 +91,16 @@ def _short(text: str, limit: int = 160) -> str:
 
 
 def _versions() -> str:
+    """Name the version of each package; a loaded version that differs is named too."""
     found = []
     for name in PACKAGES:
         try:
-            found.append(f"{name} {metadata.version(name)}")
+            version = metadata.version(name)
         except metadata.PackageNotFoundError:
             found.append(f"{name} missing")
+            continue
+        loaded = getattr(sys.modules.get(name), "__version__", version)
+        found.append(f"{name} {version}" + ("" if loaded == version else f" ({loaded} loaded)"))
     return ", ".join(found)
 
 
@@ -295,6 +307,49 @@ def _rag_probes(report: _Report, llm: LLMClient) -> None:
     report.probe("Judge", judge)
 
 
+def _connection_probes(report: _Report, settings: Settings) -> bool:
+    """Follow the way to the endpoint step by step: name, port, HTTPS and the key.
+
+    Returns:
+        True if the endpoint accepts the key and knows the model.
+    """
+    url = urlparse(settings.llm_base_url)
+    host = url.hostname or ""
+    port = url.port or (443 if url.scheme == "https" else 80)
+    accepted = []
+
+    def name() -> tuple[str, str]:
+        found = socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)
+        return "ok", f"{host}: {', '.join(sorted({entry[4][0] for entry in found})[:3])}"
+
+    def network() -> tuple[str, str]:
+        with socket.create_connection((host, port), timeout=10):
+            return "ok", f"port {port} accepts a connection"
+
+    def https() -> tuple[str, str]:
+        address = settings.llm_base_url.rstrip("/") + "/models"
+        request = urllib.request.Request(address, headers={"User-Agent": "course-check"})
+        try:
+            with urllib.request.urlopen(request, timeout=15) as response:
+                status = response.status
+        except urllib.error.HTTPError as error:
+            status = error.code
+        return "ok", f"HTTP {status} without a key; 401 is the expected answer"
+
+    def key() -> tuple[str, str]:
+        kind, problem = check_endpoint(settings)
+        if kind:
+            return "FAILED", problem
+        accepted.append(True)
+        return "ok", f"the endpoint accepts the key and the model {settings.llm_model}"
+
+    report.probe("Name lookup", name)
+    report.probe("Network", network)
+    report.probe("HTTPS", https)
+    report.probe("Key and model", key)
+    return bool(accepted)
+
+
 def compatibility_report(settings: Settings | None = None) -> str:
     """Try every feature the course needs and return the report as text.
 
@@ -315,15 +370,40 @@ def compatibility_report(settings: Settings | None = None) -> str:
         "===== Compatibility report: copy from this line =====",
         f"Created {stamp} on {where}, Python {sys.version.split()[0]}",
         f"Packages: {_versions()}",
+        *([f"Installation: {colab.LAST_INSTALL}"] if colab.LAST_INSTALL else []),
         describe_settings(s),
         "",
     ]
-    if s.offline or not s.can_call:
-        reason = "the offline mode is on" if s.offline else "no API key is set"
-        report.add("Nothing was tested", f"{reason}.", "Run the cell again with a key.")
+    # The session start may have gone offline although the settings allow live requests.
+    live = replace(s, offline=False)
+    why = offline_reason() if s.offline else ""
+    if s.offline and why == PLAN_B:
+        report.add(
+            "Nothing was tested",
+            "plan B is on.",
+            "Set OFFLINE = False in step S4, run it again, then this cell.",
+        )
+    elif s.offline and not why:
+        report.add(
+            "Nothing was tested",
+            "TRAINING_OFFLINE=1 is set.",
+            "Remove it from the environment and .env, run step S4 again, then this cell.",
+        )
+    elif not live.can_call:
+        report.add(
+            "Nothing was tested",
+            "no API key is set.",
+            "Create the Colab secret LLM_API_KEY with notebook access, run step S4 again, "
+            "then this cell.",
+        )
+    elif s.offline and not _connection_probes(report, live):
+        # The four lines above show where the way to the endpoint ends.
+        report.add("Features", "not tested", "The endpoint does not accept requests yet.")
     else:
+        if s.offline:
+            report.lines.append("The endpoint answers now, so this report tests it live.")
         start = time.perf_counter()
-        llm = LLMClient(s)
+        llm = LLMClient(live)
         _chat_probes(report, llm)
         _structure_probes(report, llm)
         _rag_probes(report, llm)

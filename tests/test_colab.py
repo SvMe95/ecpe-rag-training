@@ -39,3 +39,21 @@ def test_the_report_names_added_and_changed_packages(capsys):
     assert "pillow 11.3.0 -> 13.0.0" in out
     colab._report(before, {**before, "pypdf": "7.2.0"})
     assert "Unchanged: the 2 packages" in capsys.readouterr().out
+
+
+def test_a_changed_package_that_is_loaded_asks_for_a_restart(capsys):
+    colab._warn_if_in_use(["numpy 1.26.4 -> 2.5.5", "not-loaded 1.0 -> 2.0"])
+    out = capsys.readouterr().out
+    assert "Restart needed: pip replaced numpy," in out
+    assert "not-loaded" not in out
+
+
+def test_install_packages_records_what_it_did(capsys, monkeypatch):
+    before = {"numpy": "1.26.4"}
+    after = {"numpy": "1.26.4", "pypdf": "7.1.1", "pe-rag": "1.0.0"}
+    states = iter([before, after])
+    monkeypatch.setattr(colab, "installed", lambda: next(states))
+    monkeypatch.setattr(colab, "_pip", lambda *args, **kwargs: True)
+    assert sorted(colab.install_packages()) == ["pe-rag 1.0.0", "pypdf 7.1.1"]
+    assert colab.LAST_INSTALL == "2 packages added; no preinstalled package changed"
+    assert "Restart needed" not in capsys.readouterr().out
