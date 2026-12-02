@@ -56,8 +56,8 @@ local embedding model (about 90 MB). `tokenizers` is preinstalled.
 
 | Model | Where it runs | Role | Notes |
 |---|---|---|---|
-| `gpt-6-luna` | OpenAI API | Generation, LLM-as-a-judge and the agent | The low-priced, fast model of the GPT-6 family. It can reason before it answers; the course sets the reasoning effort to `none`, so answers arrive fast and tool calls work through Chat Completions. List price 0.10 USD per million input tokens and 0.50 USD per million output tokens. |
-| `text-embedding-3-small` | OpenAI API | Embedding model, 1536 dimensions | List price about 0.02 USD per million tokens. One indexing run of the corpus embeds about 22,000 tokens. |
+| `gpt-6-luna` | OpenAI API | Generation, LLM-as-a-judge and the agent | The low-priced, fast model of the GPT-6 family. It can reason before it answers; the course sets the reasoning effort to `none`, so answers arrive fast and tool calls work through Chat Completions. Standard price on 2 December 2026: 0.10 USD per million input tokens and 0.50 USD per million output tokens; Batch and Flex processing cost half and answer more slowly. |
+| `text-embedding-3-small` | OpenAI API | Embedding model, 1,536 dimensions | List price about 0.02 USD per million tokens. One indexing run of the corpus embeds about 22,000 tokens. |
 | all-MiniLM-L6-v2 (sentence-transformers), ONNX export packed by the Chroma project | Locally, files in `data/cache/models/` | Embedding model of the offline mode, 384 dimensions, about 90 MB | Small and fast on a laptop CPU, English only. The executed notebooks in `notebooks/with_outputs/` and `qa/eval_results.csv` were measured with it. |
 | ms-marco-MiniLM-L6-v2 (cross-encoder), optional | Locally | Reranker | Downloaded from Hugging Face only with `uv run python -m pe_rag.download_models --with-reranker`. Without it, the lexical fallback reranker runs and names itself in every output. |
 
@@ -69,8 +69,8 @@ benchmark on your own data: the test set of walkthrough W4 decides whether a cha
 confidential data, serve an open-weight model on-premises with [vLLM](https://docs.vllm.ai/) or
 the [llama.cpp server](https://github.com/ggml-org/llama.cpp) and change `LLM_BASE_URL`.
 
-A complete run of all seven notebooks sends about 70 chat requests and embeds roughly a quarter
-of a million tokens. At the list prices above that is one to two US cents per participant. The
+A complete run of all seven notebooks sends about 75 chat requests and embeds about 210,000
+tokens. At the list prices above that is one to two US cents per participant. The
 last code cell of every notebook prints the requests, the tokens and the estimated cost of the
 session.
 
@@ -132,8 +132,8 @@ these tools.
 - **A client that adapts.** Models differ in what a request may contain. `pe_rag.llm` notices a
   rejected parameter, for example a temperature or a tool call together with reasoning, changes
   the request once per session and says so in one line.
-- **In-process vector store in NumPy.** The corpus has 46 documents and 129 chunks, so exact
-  search takes milliseconds. No server, no Docker.
+- **In-process vector store in NumPy.** The corpus has 46 documents and about 130 chunks, so
+  exact search takes milliseconds. No server, no Docker.
 - **BM25, reciprocal rank fusion and filters in plain Python.** You can read every line of the
   retrieval you measure.
 - **No RAG or agent framework.** The pipeline (`pe_rag.pipeline`) and the agent loop

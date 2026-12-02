@@ -99,7 +99,7 @@ def _notice(key: str, text: str) -> None:
 def adaptations() -> list[str]:
     """Return the request adaptations made so far in this session.
 
-    The setup check uses this list: ``temperature`` and ``seed`` mean that the model
+    The compatibility report uses this list: ``temperature`` and ``seed`` mean that the model
     does not accept that parameter, ``reasoning_effort`` that the configured effort was
     replaced or left out, ``tools_effort`` that tool calls need the effort ``none``,
     ``max_tokens`` that the model needs a larger token budget for hidden reasoning, and
@@ -396,7 +396,7 @@ class LLMClient:
                 base_url=self.settings.llm_base_url,
                 api_key=self.settings.llm_api_key or "not-needed",
                 timeout=self.settings.timeout_s,
-                # A whole class shares one key: when the endpoint asks to slow down,
+                # The whole room shares one key: when the endpoint asks to slow down,
                 # the client waits and repeats the request up to four times.
                 max_retries=4,
             )
@@ -440,7 +440,7 @@ class LLMClient:
             return self._from_cache(key) or self._stub(payload)
         try:
             result = self._live(payload)
-        except Exception as exc:  # network failure: fall back, but say so loudly
+        except Exception as exc:  # only a network failure falls back to cache or stub
             if type(exc).__name__ not in ("APIConnectionError", "APITimeoutError"):
                 raise
             print(f"Network problem ({type(exc).__name__}): using cache or stub.")

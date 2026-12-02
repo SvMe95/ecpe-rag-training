@@ -10,7 +10,7 @@ so clarity matters more than brevity.
 
 | Path | What it holds |
 |---|---|
-| `src/pe_rag/` | The package: `config` (settings from the environment, `.env` and `course.env`), `session` (start of a notebook session: key, live or offline), `colab` (installer for a Colab runtime), `llm` (the only LLM client), `compat` (compatibility report for an endpoint), `offline_stub`, `ingestion`, `chunking`, `embeddings`, `vectorstore`, `retrieval` (BM25, fusion, filters), `reranking`, `generation`, `pipeline`, `evaluation`, `tools`, `agent`, `tracing`, `checks`, `walkthrough` (the `show_code` viewer of the notebooks) |
+| `src/pe_rag/` | The package: `config` (settings from the environment, `.env` and `course.env`), `session` (start of a notebook session: key, live or offline), `colab` (installer for a Colab runtime), `llm` (the only LLM client), `compat` (compatibility report for an endpoint), `offline_stub`, `ingestion`, `chunking`, `embeddings`, `vectorstore`, `retrieval` (BM25, fusion, filters), `reranking`, `generation`, `pipeline`, `evaluation`, `tools`, `agent`, `tracing`, `checks`, `walkthrough` (the `show_code` viewer of the notebooks), `download_models` |
 | `notebooks/` | Notebook 00 (setup) and six walkthrough notebooks, without outputs |
 | `notebooks/with_outputs/` | The same notebooks executed offline with their outputs |
 | `data/corpus/`, `data/production.sqlite` | Synthetic documents (listed in `manifest.csv`) and production data |
@@ -51,8 +51,8 @@ setup cells of each notebook clone the repository and call `pe_rag.colab.install
 
 ## Rules
 
-- Never commit secrets. `.env` is git-ignored; the API key belongs into `.env` or into the
-  Colab secret `LLM_API_KEY`, never into a notebook, into `course.env` or into code.
+- Never commit secrets. `.env` is git-ignored; the API key belongs in `.env` or in the Colab
+  secret `LLM_API_KEY`, never in a notebook, in `course.env` or in code.
 - Do not modify `data/eval/`. The test set and the judge labels define what "better" means;
   changing them to improve a score invalidates every comparison.
 - Keep all data synthetic or public: no confidential company documents in this repository.

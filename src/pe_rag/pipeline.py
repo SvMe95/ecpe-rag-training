@@ -1,8 +1,8 @@
 """Assemble the full RAG pipeline from a configuration.
 
 Two named configurations are compared in walkthrough W4: ``NAIVE`` (naive
-parser, 800-character chunks without overlap, dense retrieval only) and
-``IMPROVED`` (the result of walkthrough W3).
+parser, 800-character chunks without overlap, dense retrieval only, no filters)
+and ``IMPROVED`` (the result of walkthrough W3).
 """
 
 from __future__ import annotations
@@ -38,7 +38,7 @@ class PipelineConfig:
     max_per_doc: int | None = 2  # None: no limit
 
     def with_changes(self, **changes: Any) -> PipelineConfig:
-        """Return a copy with some settings changed (used in the modify cells)."""
+        """Return a copy with some settings changed and leave this configuration as it is."""
         return replace(self, **changes)
 
 

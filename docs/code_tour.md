@@ -23,27 +23,27 @@ comments written for readers with limited Python experience.
 
 | Module | Lines | What it does | First seen in |
 |---|---|---|---|
-| `config.py` | about 260 | Reads the settings from the environment, `.env` and `course.env` into one `Settings` object and finds the API key without ever printing it | Setup |
-| `session.py` | about 70 | Starts a notebook session: finds the key, asks the endpoint whether it accepts it, and decides between live and offline | Setup |
-| `colab.py` | about 150 | Installs the course package into a Google Colab runtime and keeps every package that is already installed | Setup |
-| `llm.py` | about 560 | The only client for model calls: live endpoint, response cache or offline stand-in. It adapts once per session to what the endpoint accepts, counts tokens for the cost estimate and explains errors in plain words | Setup, W1 |
+| `config.py` | about 270 | Reads the settings from the environment, `.env` and `course.env` into one `Settings` object and finds the API key without ever printing it | Setup |
+| `session.py` | about 90 | Starts a notebook session: finds the key, asks the endpoint whether it accepts it, and decides between live and offline | Setup |
+| `colab.py` | about 180 | Installs the course package into a Google Colab runtime and keeps every package that is already installed | Setup |
+| `llm.py` | about 590 | The only client for model calls: live endpoint, response cache or offline stand-in. It adapts once per session to what the endpoint accepts, counts tokens for the cost estimate and explains errors in plain words | Setup, W1 |
 | `offline_stub.py` | about 530 | The deterministic stand-in that answers without an endpoint; every text answer starts with `[OFFLINE STUB]`, and every reply reports the source `stub` | W1 |
 | `ingestion.py` | about 270 | Reads PDF, DOCX, Markdown and text files: a naive and a table-aware PDF parser, and `Document.from_file` for a file of your own | W1, W3, W6 |
 | `chunking.py` | about 300 | Fixed-size, recursive and structure-aware chunking, context headers; long tables are split between rows and keep their header row | W2, W3 |
 | `embeddings.py` | about 190 | Turns texts into vectors with the embedding model of the API or, offline, with the local ONNX model, and keeps every vector so that no text is embedded twice | W2 |
 | `vectorstore.py` | about 110 | Keeps the vectors in memory, searches them and applies metadata filters | W2, W3 |
-| `retrieval.py` | about 180 | BM25, hybrid search and reciprocal rank fusion | W3 |
+| `retrieval.py` | about 230 | BM25, hybrid search, reciprocal rank fusion and the query rewriting of step W3.7 | W3 |
 | `reranking.py` | about 120 | Scores the first candidates again with a cross-encoder or a lexical fallback | W3 |
 | `generation.py` | about 100 | The system prompt, the prompt assembly, the abstention sentence and the citation parser | W1, W2 |
 | `pipeline.py` | about 130 | Puts the steps together from a configuration: `NAIVE` and `IMPROVED`; takes documents of your own as `extra_documents` | W2, W3, W4, W6 |
-| `evaluation.py` | about 210 | Test set, retrieval metrics, LLM-as-a-judge and judge validation | W2, W4, W6 |
+| `evaluation.py` | about 300 | Test set, retrieval metrics, the results file and chart of step W4.3, LLM-as-a-judge and judge validation | W2, W4, W6 |
 | `tools.py` | about 410 | The four agent tools with their JSON schemas | W5, W6 |
 | `agent.py` | about 320 | The agent loop with allowlist, confirmation, step limit, injection screen and output check | W5 |
 | `tracing.py` | about 100 | Records model calls, tool calls and the output check with status, time and tokens | W5 |
 | `checks.py` | about 30 | The checkpoint helper of the notebooks | all |
 | `walkthrough.py` | about 80 | `show_code`, the code viewer used in the notebooks | all |
-| `compat.py` | about 330 | The compatibility report: tries every feature the course needs against an endpoint, for instructors and for your own provider | Setup |
-| `download_models.py` | about 120 | Downloads the local embedding model for the offline mode | after the course |
+| `compat.py` | about 410 | The compatibility report: tries every feature the course needs against an endpoint, for instructors and for your own provider | Setup |
+| `download_models.py` | about 120 | Downloads the local embedding model for the offline mode and, with `--with-reranker`, the cross-encoder | after the course |
 
 The unit tests in `tests/` show how each function is meant to be called, for example
 `tests/test_metrics.py` for the retrieval metrics.
@@ -58,7 +58,7 @@ Notebook `notebooks/00_setup_check.ipynb`, the first 25 minutes of the afternoon
 | S2 | none: `git clone` is a shell command | The repository holds text only: code, documents and notebooks, no models. |
 | S3 | `show_code("colab", "install_packages")` | The list of installed packages becomes a constraint file, so pip adds what is missing and replaces nothing that is in use. |
 | S4 | `show_code("session", "start_session")` | The session finds the key, asks the endpoint once whether it accepts it and falls back to the offline mode otherwise. `show_code("config", "find_api_key")` shows the three places where the key is looked for. |
-| S5 | `show_code("llm", "LLMClient.chat")` | Four of the five checks send one request each; the reply names its source, the model, the time and the tokens. |
+| S5 | none in the notebook; `show_code("llm", "LLMClient.chat")` shows the method behind the checks | Four of the five checks send one request each; the reply names its source, the model, the time and the tokens. |
 
 ## W1 Language model basics
 
@@ -81,7 +81,7 @@ Notebook `notebooks/02_first_rag.ipynb`, theory module T2.
 | W2.1 | `show_code("chunking", "chunk_documents")` | Hands each document to the chosen strategy; fixed-size chunks cut where the character count ends, even inside a table. |
 | W2.2 | `show_code("vectorstore", "VectorStore.add")` | Embeds the chunks and keeps the vectors in a matrix in memory. `get_embedder` in `embeddings.py` chooses the embedding model of the API or, offline, the local model. |
 | W2.3 | `show_code("vectorstore", "VectorStore.search")` | Compares the question vector with every chunk vector by cosine similarity and applies optional filters. Without a filter, superseded revisions and other products are ranked like any other chunk; the filter of W3.3 removes them. |
-| W2.4 | `show_code("generation", "build_messages")`, then `show_code("pipeline", "RagPipeline.answer")` | `build_messages` puts the rules, the passages, each starting with its document ID, and the question into one prompt. `RagPipeline.answer` runs the query pipeline in one call, retrieve and then `generate_answer`; W3.6 and W4 use it. |
+| W2.4 | `show_code("generation", "build_messages")`, then `show_code("pipeline", "RagPipeline.answer")` | `build_messages` puts the rules, the passages, each starting with its document ID, and the question into one prompt. `RagPipeline.answer` runs the query pipeline in one call, retrieve and then `generate_answer`; W3.6 and W6.1 use it. |
 | W2.5 | `show_code("evaluation", "citation_accuracy")` | The share of cited documents that the test set lists as relevant. |
 | W2.6 | `show_code("generation", "generate_answer")` | Asks the model at temperature 0 and extracts the citations. The notebook calls it only when the best retrieval score reaches a threshold, which the step reads from the scores of all 46 test questions; below it, the small function `answer_or_abstain` of the step returns the fixed sentence. |
 
@@ -97,7 +97,7 @@ Notebook `notebooks/03_better_retrieval.ipynb`, theory module T3.
 | W3.4 | `show_code("retrieval", "HybridRetriever")` | Runs the dense search and BM25, then fuses their ranks. |
 | W3.5 | `show_code("reranking", "rerank")` | Scores every candidate again and keeps the best `top_n`. |
 | W3.6 | `show_code("pipeline", "RagPipeline.retrieve")` | The order of the improved retrieval: filters, hybrid search, reranking. |
-| W3.7 | `show_code("retrieval", "reciprocal_rank_fusion")` | Each list votes with its ranks; no score calibration between lists is needed. The step scores the vague question and the fused list with `recall_at_k` and `reciprocal_rank` of `evaluation.py`. |
+| W3.7 | `show_code("retrieval", "reciprocal_rank_fusion")` | Each list votes with its ranks; no score calibration between lists is needed. `rewrite_query` in the same file asks the model for three search queries with a JSON schema. The step scores the vague question and the fused list with `recall_at_k` and `reciprocal_rank` of `evaluation.py`. |
 
 ## W4 Evaluation
 
@@ -107,7 +107,7 @@ Notebook `notebooks/04_evaluation.ipynb`, theory module T4.
 |---|---|---|
 | W4.1 | `show_code("evaluation", "load_testset")` | Reads `data/eval/testset.csv`; every question names its relevant documents. |
 | W4.2 | `show_code("evaluation", "evaluate_retrieval")` | Computes hit rate, recall@k, MRR, nDCG and "superseded first" per answerable question; each metric is a short, tested function. |
-| W4.3 | `show_code("evaluation", "reciprocal_rank")` | One over the rank of the first relevant document: a source that moves from rank 2 to rank 1 adds 0.5 for its question. The step reads the reference run of the slides from `qa/eval_results.csv` and saves a live run in a file of its own. |
+| W4.3 | `show_code("evaluation", "reciprocal_rank")` | One over the rank of the first relevant document: a source that moves from rank 2 to rank 1 adds 0.5 for its question. The step reads the reference run of the slides from `qa/eval_results.csv` with `read_results`, saves a live run in a file of its own with `write_results` and draws both with `plot_comparison`. |
 | W4.4 | `show_code("pipeline", "PipelineConfig")` | All settings of a pipeline in one place; `with_changes` copies a configuration with one setting changed, which the step does for seven settings in turn. |
 | W4.5 | `show_code("evaluation", "cohen_kappa")` | Agreement between the judge and the expert grades, corrected for chance. `judge_answer` in the same file sends the grading prompt with a JSON schema for the two grades. |
 

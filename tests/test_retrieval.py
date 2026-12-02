@@ -1,11 +1,19 @@
-"""Tests for lexical search, fusion, filters and the per-document limit."""
+"""Tests for lexical search, fusion, filters, the per-document limit and query rewriting."""
 
+from dataclasses import replace
+
+import pytest
+
+from pe_rag import llm
 from pe_rag.chunking import Chunk
+from pe_rag.config import get_settings
+from pe_rag.llm import LLMClient
 from pe_rag.retrieval import (
     BM25Index,
     infer_filters,
     limit_per_document,
     reciprocal_rank_fusion,
+    rewrite_query,
     tokenize,
 )
 from pe_rag.vectorstore import SearchHit, matches_filters
@@ -73,3 +81,16 @@ def test_matches_filters_handles_all_products_and_superseded_revisions():
 def test_limit_per_document_keeps_rank_order():
     kept = limit_per_document(hits("A#0", "A#1", "A#2", "B#0"), max_per_doc=2)
     assert [h.chunk.chunk_id for h in kept] == ["A#0", "A#1", "B#0"]
+
+
+def test_rewrite_query_returns_three_variants_offline(
+    tmp_path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # An empty cache folder, so that the answer comes from the offline stand-in.
+    monkeypatch.setattr(llm, "LLM_CACHE_DIR", tmp_path)
+    client = LLMClient(replace(get_settings(), offline=True))
+    variants, source = rewrite_query(client, "Which EOL limits apply to the SH1200?")
+    assert source == "stub"
+    assert len(variants) == 3
+    assert variants[0] == "Which EOL limits apply to the SH1200?"
+    assert "end-of-line test" in variants[1]

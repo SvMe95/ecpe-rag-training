@@ -12,7 +12,7 @@ def checkpoint(label: str, *checks: tuple[bool, str]) -> bool:
     """Evaluate the checks and print "Checkpoint passed" or what to look at.
 
     Args:
-        label: Short name of the checkpoint, for example "2.1 chunks".
+        label: Short name of the checkpoint, for example "W2.1: documents and chunks".
         *checks: Pairs of (condition, hint shown when the condition is false).
 
     Returns:

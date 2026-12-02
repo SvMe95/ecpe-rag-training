@@ -149,7 +149,7 @@ def get_settings() -> Settings:
     )
 
 
-# Characters that a copy from a web page, a mail or a document can hide in a key.
+# Characters that a copy from a web page, an e-mail or a document can hide in a key.
 _INVISIBLE = dict.fromkeys(map(ord, "\u200b\u200c\u200d\u2060\ufeff"))
 
 

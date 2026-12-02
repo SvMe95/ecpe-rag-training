@@ -2,8 +2,8 @@
 
 Two PDF parsers are offered so that walkthrough W3 can compare them:
 
-* ``naive``: plain text extraction with pypdf. Tables become loose lines of
-  numbers, and DOCX tables are lost completely.
+* ``naive``: plain text extraction with pypdf. Every table cell lands on a line of its
+  own, so values lose their column, and DOCX tables are lost completely.
 * ``table_aware``: pdfplumber finds tables and writes them as Markdown tables,
   in reading order with the surrounding text. DOCX tables are kept as well.
 """

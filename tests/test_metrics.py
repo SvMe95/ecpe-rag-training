@@ -12,9 +12,11 @@ from pe_rag.evaluation import (
     hit_rate_at_k,
     judge_answer,
     ndcg_at_k,
+    read_results,
     recall_at_k,
     reciprocal_rank,
     superseded_first,
+    write_results,
 )
 
 
@@ -85,3 +87,32 @@ def test_a_verdict_that_is_no_json_object_counts_as_the_lowest_grade():
         verdict = judge_answer("question", "answer", "reference", [], _JudgeModel(text))
         assert (verdict["faithfulness"], verdict["correctness"]) == (1, 1)
         assert "no valid JSON" in verdict["rationale"]
+
+
+def test_results_file_keeps_the_numbers_and_how_they_were_measured(tmp_path):
+    summary = {
+        "baseline": {"recall_at_5": 0.9, "mrr": 0.748},
+        "improved": {"recall_at_5": 0.975, "mrr": 0.91},
+    }
+
+    def pipeline(rerank: bool) -> SimpleNamespace:
+        # Only the parts of a pipeline that write_results reads.
+        return SimpleNamespace(
+            embedder=SimpleNamespace(name="local model"),
+            reranker=SimpleNamespace(name="lexical reranker"),
+            config=SimpleNamespace(rerank=rerank),
+        )
+
+    path = tmp_path / "results.csv"
+    write_results(path, summary, {"baseline": pipeline(False), "improved": pipeline(True)}, True)
+    # A comment line above the table, as a participant might add one, is skipped.
+    path.write_text("# my own run\n" + path.read_text(encoding="utf-8"), encoding="utf-8")
+    metrics, runs = read_results(path)
+    assert metrics == summary
+    assert runs["baseline"] == {
+        "offline": "1",
+        "embedding_backend": "local model",
+        "reranker": "none",
+        "produced_by": "04_evaluation",
+    }
+    assert runs["improved"]["reranker"] == "lexical reranker"

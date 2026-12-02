@@ -13,7 +13,7 @@ from typing import Any
 
 from pe_rag.ingestion import Document
 
-# A heading is a Markdown heading or a numbered line such as "3.2 Process window".
+# Headings: Markdown headings, numbered lines ("3.2 Process window"), 8D steps ("D4 Root cause").
 _HEADING = re.compile(
     r"^(#{1,3} .+|(?:D[1-8](?: (?:to|and) D[1-8])?|\d+(?:\.\d+)*\.?) [A-Z][^|\n]{2,80})$",
     re.MULTILINE,

@@ -2,8 +2,8 @@
 
 A Colab runtime is a rented computer that starts empty every time. The notebooks copy
 the repository onto it with ``git clone`` and then call ``install_packages``. The
-function installs the course package with pip and tells pip to leave every package
-alone that Colab already brought along: replacing a package that is in use would force
+function installs the course package with pip and tells pip to leave alone every
+package that Colab already brought along: replacing a package that is in use would force
 a restart of the runtime in the middle of the course.
 
 This module uses the Python standard library only, because it runs before anything is
@@ -107,7 +107,7 @@ def _warn_if_in_use(changed: list[str]) -> None:
         print(
             f"Restart needed: pip replaced {', '.join(in_use)}, which this session has "
             "already loaded. Choose Runtime > Restart session, then run the notebook again "
-            "from step S2."
+            "from its first cell."
         )
 
 
@@ -168,7 +168,7 @@ def install_local_model(verbose: bool = False) -> bool:
     """Plan B without the API: install ONNX Runtime and fetch the local embedding model.
 
     The offline mode embeds texts with a small model on the runtime itself. The download
-    has about 90 MB and comes from Hugging Face.
+    is about 90 MB and comes from Hugging Face.
 
     Args:
         verbose: Print the pip command.

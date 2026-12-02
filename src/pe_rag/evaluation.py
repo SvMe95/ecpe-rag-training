@@ -6,6 +6,7 @@ import csv
 import json
 import math
 from collections.abc import Callable
+from pathlib import Path
 from typing import Any
 
 from pe_rag.config import EVAL_DIR
@@ -116,6 +117,99 @@ def evaluate_retrieval(
 def mean(rows: list[dict[str, Any]], key: str) -> float:
     """Average of one metric over all rows."""
     return sum(r[key] for r in rows) / max(1, len(rows))
+
+
+# The columns that say how a run was produced. A number in a results file can only be
+# compared with another number when both were measured in the same way (step W4.3).
+RUN_COLUMNS = ["offline", "embedding_backend", "reranker", "produced_by"]
+
+
+def write_results(
+    path: Path, summary: dict[str, dict[str, float]], pipelines: dict[str, Any], offline: bool
+) -> None:
+    """Save the average metrics of each configuration with how the run was produced.
+
+    Args:
+        path: The CSV file to write, such as ``qa/eval_results.csv``.
+        summary: The average metrics of each configuration, by configuration name.
+        pipelines: The pipeline of each configuration; its embedding model and its reranker
+            are written next to the numbers.
+        offline: True for a run with the offline stand-in and the local embedding model.
+    """
+    metric_names = list(next(iter(summary.values())))
+    with path.open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=["config", *metric_names, *RUN_COLUMNS])
+        writer.writeheader()
+        for name, metrics in summary.items():
+            pipeline = pipelines[name]
+            writer.writerow(
+                {
+                    "config": name,
+                    **{key: f"{value:.3f}" for key, value in metrics.items()},
+                    "offline": int(offline),
+                    "embedding_backend": pipeline.embedder.name,
+                    "reranker": pipeline.reranker.name if pipeline.config.rerank else "none",
+                    "produced_by": "04_evaluation",
+                }
+            )
+
+
+def read_results(path: Path) -> tuple[dict[str, dict[str, float]], dict[str, dict[str, str]]]:
+    """Read a results file written by ``write_results``.
+
+    Args:
+        path: The CSV file, such as ``qa/eval_results.csv``.
+
+    Returns:
+        The metrics of each configuration as numbers, and for each configuration the
+        columns that say how its run was produced.
+    """
+    with path.open(encoding="utf-8", newline="") as handle:
+        rows = list(csv.DictReader(line for line in handle if not line.startswith("#")))
+    metrics = {
+        row["config"]: {
+            key: float(value) for key, value in row.items() if key not in ["config", *RUN_COLUMNS]
+        }
+        for row in rows
+    }
+    runs = {row["config"]: {key: row[key] for key in RUN_COLUMNS} for row in rows}
+    return metrics, runs
+
+
+# Bar colours of the chart of step W4.3: grey for the baseline, blue for the improved pipeline.
+CHART_COLOURS = {"baseline": "#8a8f98", "improved": "#1f6fb2"}
+
+
+def plot_comparison(results: dict[str, dict[str, float]], metrics: list[str]) -> None:
+    """Draw a grouped bar chart: one group per metric, one bar per configuration and run.
+
+    Args:
+        results: The metrics of each bar, by a label such as "baseline, reference run". The
+            part before the comma picks the colour; the bars of a reference run are lighter.
+        metrics: The metrics to draw, in this order.
+    """
+    import matplotlib.pyplot as plt  # imported here, because only the notebooks draw charts
+
+    width = 0.8 / len(results)
+    fig, ax = plt.subplots(figsize=(10, 3.8))
+    for i, (label, values) in enumerate(results.items()):
+        positions = [m + i * width for m in range(len(metrics))]
+        bars = ax.bar(
+            positions,
+            [values[m] for m in metrics],
+            width,
+            label=label,
+            color=CHART_COLOURS[label.split(",")[0]],
+            alpha=0.5 if "reference" in label else 1.0,
+        )
+        ax.bar_label(bars, fmt="%.2f", fontsize=7)
+    centres = [m + width * (len(results) - 1) / 2 for m in range(len(metrics))]
+    ax.set_xticks(centres, metrics)
+    ax.set_ylim(0, 1.15)
+    ax.set_ylabel("score (higher is better)")
+    ax.legend(loc="upper left", bbox_to_anchor=(1.01, 1.0), frameon=False)
+    fig.tight_layout()
+    plt.show()
 
 
 # The grades as a list of allowed values: every endpoint with structured output accepts

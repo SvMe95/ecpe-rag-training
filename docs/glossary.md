@@ -26,7 +26,7 @@ optimise, colour); code identifiers keep the names of their libraries.
 | Proprietary model | A model that is only available as a service of its provider. |
 | Inference server | Software that serves a model through an API, for example vLLM or the llama.cpp server. |
 | On-premises | Operated on hardware the company runs itself, as opposed to a cloud service. |
-| OpenAI-compatible API | The Chat Completions interface that most cloud providers and inference servers offer. All course code uses only this interface. |
+| OpenAI-compatible API | The Chat Completions and embeddings interfaces that most providers and inference servers offer; the course code uses only these. |
 
 ## Retrieval-augmented generation
 
@@ -47,7 +47,7 @@ optimise, colour); code identifiers keep the names of their libraries.
 | Cosine similarity | The similarity of two embeddings: 1 for the same direction, around 0 for unrelated texts. |
 | Vector store | The component that keeps embeddings with their chunks and finds the nearest ones for a query. Here it is a small in-process NumPy implementation. |
 | Approximate nearest neighbour search | A fast search that finds almost all of the nearest vectors, for example with an HNSW graph. It matters for millions of chunks, not for this corpus. |
-| HNSW | Hierarchical navigable small world: a graph index for approximate nearest neighbour search, used by most vector databases. |
+| HNSW | Hierarchical navigable small world: a graph index for approximate nearest neighbour search, used by most vector stores for large collections. |
 | Dense retrieval | Search by embedding similarity, that is by meaning. |
 | BM25 | A lexical ranking function that scores exact term matches, weighted by how rare a term is and by document length. |
 | Hybrid search | Dense retrieval and BM25 combined, here with reciprocal rank fusion. |

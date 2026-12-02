@@ -40,7 +40,7 @@ reading without running anything.
 ## The API key
 
 The language model and the embedding model run at a provider and are reached through an API.
-The instructor shows the key of the course in the room. Store it in Colab under *Secrets* with
+The instructor hands out the key of the course in the room. Store it in Colab under *Secrets* with
 the name `LLM_API_KEY` and switch on *Notebook access*; notebook 00 explains the three clicks.
 The key is never typed into a cell and never stored in a notebook. It is switched off after the
 course.

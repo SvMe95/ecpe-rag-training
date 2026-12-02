@@ -4,7 +4,7 @@ Every notebook calls ``start_session`` once, in its setup cell. Afterwards the s
 is in one of two modes, and ``describe_settings`` says which:
 
 * live: requests go to the endpoint of the settings, with the key of this session;
-* offline: no request leaves the computer. Answers come from a deterministic stand-in
+* offline: no request goes to the endpoint. Answers come from a deterministic stand-in
   and are labelled ``[OFFLINE STUB]``; texts are embedded with a small local model.
 
 The session falls back to the offline mode when it has no key, when the endpoint does

@@ -1,7 +1,8 @@
 # Preparing for the afternoon in Google Colab
 
-This text can be sent to participants by e-mail about one week before the course. Replace the
-items in angle brackets with the details of your course, then send it.
+This text can be sent to participants by e-mail two to three weeks before the course, so that
+there is time to solve a failed test. Replace the items in angle brackets with the details of
+your course, then send it.
 
 ---
 
@@ -52,7 +53,7 @@ read every result in the executed copies of the notebooks.
 
 ## The key and the costs
 
-The instructor shows one API key for the whole group. You store it in the secret store of
+The instructor hands out one API key for the whole group. You store it in the secret store of
 Colab, where it is kept apart from the notebook; the first notebook explains the three clicks.
 The key is used during the course only and switched off afterwards. The model calls of the
 afternoon are paid from the budget of the course. Colab itself is free of charge.

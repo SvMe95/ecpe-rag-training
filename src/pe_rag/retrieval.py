@@ -1,4 +1,4 @@
-"""Lexical search (BM25), hybrid search and reciprocal rank fusion.
+"""Lexical search (BM25), hybrid search, reciprocal rank fusion and query rewriting.
 
 Dense retrieval finds paraphrases but can miss exact identifiers such as
 "SH1200" or "Rev B". BM25 matches exact terms but misses synonyms. Hybrid
@@ -7,13 +7,17 @@ search runs both and fuses the two ranked lists.
 
 from __future__ import annotations
 
+import json
 import math
 import re
 from collections import Counter
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from pe_rag.chunking import Chunk
 from pe_rag.vectorstore import SearchHit, VectorStore, matches_filters
+
+if TYPE_CHECKING:
+    from pe_rag.llm import LLMClient
 
 # Document IDs such as DS-002-B or 8D-302-A: number of the document family, then revision letter.
 # The prefixes are the document types of the corpus, so lot IDs such as L2604-022 do not match.
@@ -134,6 +138,48 @@ class HybridRetriever:
         return reciprocal_rank_fusion([dense, lexical], top_n=max(k, self.candidates))[:k]
 
 
+# Query rewriting (step W3.7): the instruction to the model and the format of its answer.
+# The JSON schema makes the model return a list of strings that the code can read safely.
+REWRITE_INSTRUCTION = (
+    "Rewrite the question into three short search queries for a document search. "
+    "Expand abbreviations such as EOL and use the terms of the documents. "
+    "Return them as variants."
+)
+VARIANTS_FORMAT = {
+    "type": "json_schema",
+    "json_schema": {
+        "name": "query_variants",
+        "strict": True,
+        "schema": {
+            "type": "object",
+            "properties": {"variants": {"type": "array", "items": {"type": "string"}}},
+            "required": ["variants"],
+            "additionalProperties": False,
+        },
+    },
+}
+
+
+def rewrite_query(llm: LLMClient, question: str) -> tuple[list[str], str]:
+    """Let the model rewrite a vague question into three search queries.
+
+    Args:
+        llm: The client of the course model.
+        question: The question as it was asked.
+
+    Returns:
+        The search queries, and where the answer came from: "live", "cache" or "stub".
+    """
+    reply = llm.chat(
+        [
+            {"role": "system", "content": REWRITE_INSTRUCTION},
+            {"role": "user", "content": question},
+        ],
+        response_format=VARIANTS_FORMAT,
+    )
+    return json.loads(reply.text)["variants"], reply.source
+
+
 def limit_per_document(hits: list[SearchHit], max_per_doc: int) -> list[SearchHit]:
     """Keep at most ``max_per_doc`` chunks per document, in rank order.
 
@@ -152,7 +198,7 @@ def limit_per_document(hits: list[SearchHit], max_per_doc: int) -> list[SearchHi
 def infer_filters(question: str, products: tuple[str, ...] = ("SH750", "SH1200", "IH1200")) -> dict:
     """Derive metadata filters from the wording of a question.
 
-    A named product restricts the search to that product. A single named
+    A single named product restricts the search to that product. A single named
     document ID ("8D-302-A") restricts it to that document and, through its
     letter, to that revision. A named revision ("Rev A") selects that revision;
     otherwise only current revisions are searched, because superseded documents
