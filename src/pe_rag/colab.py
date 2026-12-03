@@ -32,12 +32,12 @@ LAST_INSTALL = ""
 
 
 def installed() -> dict[str, str]:
-    """Return every installed package with its version, names in lower case."""
+    """Return every installed package with the version that pip sees, names in lower case."""
     found: dict[str, str] = {}
     for dist in metadata.distributions():
         name = dist.metadata["Name"] if dist.metadata else None
-        if name:
-            found[name.lower().replace("_", "-")] = dist.version
+        if name:  # listed twice (as numpy in Colab): keep the first entry, the one pip uses
+            found.setdefault(name.lower().replace("_", "-"), dist.version)
     return found
 
 

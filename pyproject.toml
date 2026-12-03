@@ -7,8 +7,9 @@ requires-python = ">=3.12"
 dependencies = [
     # The lower bounds are those of the Google Colab runtime of the course, so that
     # "pip install -e ." in Colab keeps the preinstalled packages and adds only the
-    # document parsers. In December 2026 Colab brings numpy 1.26: a higher bound would
-    # make pip replace numpy while the session has it loaded. uv.lock pins the newer
+    # document parsers. In December 2026 Colab loads numpy 2.4, but its package list
+    # still names numpy 1.26.4, and pip goes by that list: a higher bound would make pip
+    # try to replace numpy while the session has it loaded. uv.lock pins the newer
     # versions used on your own computer.
     "openai>=2.0",
     "python-dotenv>=1.0",

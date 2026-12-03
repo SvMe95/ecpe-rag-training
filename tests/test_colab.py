@@ -10,6 +10,19 @@ def test_installed_lists_the_packages_of_this_environment():
     assert packages["pe-rag"] == "1.0.0"
 
 
+def test_a_package_listed_twice_keeps_its_first_entry_as_pip_does(monkeypatch):
+    # Colab of December 2026 lists numpy twice: a leftover entry 1.26.4 first, then 2.4.6.
+    # pip sees the first entry, so the constraint file must name that version.
+    class Entry:
+        def __init__(self, name, version):
+            self.metadata = {"Name": name}
+            self.version = version
+
+    entries = [Entry("numpy", "1.26.4"), Entry("numpy", "2.4.6"), Entry("Pillow", "11.3.0")]
+    monkeypatch.setattr(colab.metadata, "distributions", lambda: iter(entries))
+    assert colab.installed() == {"numpy": "1.26.4", "pillow": "11.3.0"}
+
+
 def test_constraints_pin_plain_versions_and_skip_the_rest():
     packages = {
         "numpy": "2.1.3",

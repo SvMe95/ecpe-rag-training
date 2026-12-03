@@ -26,7 +26,7 @@ How the versions were checked:
 |---|---|---|
 | Google Colab, free CPU runtime | Linux with Python 3.13.18 | The rented computer that runs the notebooks; nothing is installed on the laptop |
 | `openai` | 2.54.0, preinstalled | Client for the Chat Completions and the embeddings interface |
-| `numpy` | 1.26.4 or 2.1.3, preinstalled | Vectors and the in-process vector store |
+| `numpy` | 2.4.6, preinstalled (Colab's package list names 1.26.4) | Vectors and the in-process vector store |
 | `pandas` | 2.2.3, preinstalled | Tables in the walkthroughs |
 | `matplotlib` | 3.10.0, preinstalled | Comparison chart in walkthrough W4 |
 | `python-dotenv` | 1.2.4, preinstalled | Reads the settings files `course.env` and `.env` |
@@ -42,12 +42,18 @@ pip would choose pdfplumber 0.11.11, which needs a newer Pillow than Colab ships
 package in use would force a restart of the runtime. Both pdfplumber releases extract the same
 text from the 33 PDF files of the corpus.
 
+Colab lists NumPy twice. Python loads NumPy 2.4.6, while a leftover entry without a file list
+still names 1.26.4, and pip reads that first entry, as does the version list of step S3. The
+constraint file therefore names the first entry of each package. With the version that Python
+loads, pip tried to remove the leftover entry, failed and installed without the constraint, which
+replaced Pillow (rehearsal of 3 December 2026).
+
 `pyproject.toml` holds `pypdf` below 7.2: that release joins the cells of a table row in one line,
 which changes what the naive parser of walkthrough W3 shows and the baseline numbers of W4. It
 accepts `numpy` from 1.26 on: the code uses no feature of NumPy 2, and all seven notebooks give
 the numbers of the reference run with NumPy 1.26.4, pandas 2.2.3, matplotlib 3.10.0 and
-openai 2.54.0. A higher lower bound would make pip replace the NumPy of the runtime while the
-session has it loaded.
+openai 2.54.0. A higher lower bound would make pip try to replace the NumPy 1.26.4 that it sees
+in the runtime while the session has NumPy loaded.
 
 In the offline mode, plan B of the course, Colab also installs `onnxruntime` and downloads the
 local embedding model (about 90 MB). `tokenizers` is preinstalled.

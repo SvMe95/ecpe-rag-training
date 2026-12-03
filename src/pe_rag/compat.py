@@ -156,7 +156,7 @@ def _chat_probes(report: _Report, llm: LLMClient) -> None:
             seconds += [r.latency_s for r in replies]
         median = sorted(seconds)[len(seconds) // 2]
         detail = (
-            f"3 requests each: {counts[0]} different answers at temperature 0, "
+            f"distinct answers out of 3: {counts[0]} at temperature 0, "
             f"{counts[1]} at temperature 1; median latency {median:.1f} s"
         )
         return "ok", detail
