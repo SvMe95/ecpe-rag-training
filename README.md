@@ -1,13 +1,13 @@
 # RAG and agents in power electronics manufacturing: the code of the afternoon
 
 This repository is the participant package of the one-day ECPE training on
-retrieval-augmented generation (RAG) and agents. The morning of the training explains how
+retrieval-augmented generation (RAG) and agents. The morning of the course explains how
 language models, RAG and agents work. In the afternoon you run a small, complete engineering
 assistant step by step in Google Colab. The code is finished: you predict what a cell will
 show, run it and read the function behind the result. You do not have to write code.
 
 All company data is fictional. Varnholt Power Modules, its products, lots, documents and
-measurements were invented for this training. The values are realistic, but they are not for
+measurements were invented for this course. The values are realistic, but they are not for
 engineering use.
 
 ## Start here
@@ -40,7 +40,7 @@ reading without running anything.
 ## The API key
 
 The language model and the embedding model run at a provider and are reached through an API.
-The instructor hands out the key of the course in the room. Store it in Colab under *Secrets* with
+The instructor hands out the course key in the room. Store it in Colab under *Secrets* with
 the name `LLM_API_KEY` and switch on *Notebook access*; notebook 00 explains the three clicks.
 The key is never typed into a cell and never stored in a notebook. It is switched off after the
 course.
@@ -60,7 +60,7 @@ repository or public documents only, and nothing confidential from your company.
 | `notebooks/with_outputs/` | The same notebooks, executed offline and saved with their outputs |
 | `src/pe_rag/` | The Python package: one readable module per step of the pipeline |
 | `data/corpus/` | 46 fictional documents (PDF, Word, Markdown) and their manifest |
-| `data/eval/` | 46 test questions with reference answers, and expert grades for the judge |
+| `data/eval/` | 46 test questions with reference answers, written for this course, and reference grades for checking the judge |
 | `data/production.sqlite` | Fictional production data for the tools of the agent |
 | `qa/eval_results.csv` | The evaluation results of the reference run that the slides quote |
 | `docs/` | Setup guide, a tour of the code, glossary, cheat sheet and notes on the tools used |
@@ -80,7 +80,8 @@ pipeline is plain Python without a framework, so that every step is visible.
   `docs/participant_setup.md` has the details.
 - **Another model or provider.** Any OpenAI-compatible Chat Completions endpoint works: another
   cloud provider, a company gateway or an inference server in your own data centre such as vLLM
-  or the llama.cpp server. Only the settings in `.env` change, no code.
+  or the llama.cpp server. Four settings in `.env` select the model service: `LLM_BASE_URL`,
+  `LLM_API_KEY`, `LLM_MODEL` and `EMBEDDING_MODEL`; the code does not change.
 - **Fully offline.** Set `TRAINING_OFFLINE=1` in `.env`.
 
 The section "Going further" at the end of each notebook names next steps for your own use

@@ -551,13 +551,15 @@ class LLMClient:
         start = time.perf_counter()
         answer = offline_stub.respond(payload)
         calls = [ToolCall(c["id"], c["name"], c["arguments"]) for c in answer["tool_calls"]]
+        # A model is billed for the name and the arguments of a tool call it writes, too.
+        written = [{"name": c.name, "arguments": c.arguments} for c in calls]
         return ChatResult(
             text=answer["text"],
             tool_calls=calls,
             source="stub",
             model="offline-stub",
             prompt_tokens=offline_stub.count_tokens(payload["messages"]),
-            completion_tokens=offline_stub.count_tokens(answer["text"]),
+            completion_tokens=offline_stub.count_tokens(answer["text"] or written),
             latency_s=time.perf_counter() - start,
         )
 
@@ -589,3 +591,44 @@ class LLMClient:
         _USAGE.embedding_tokens += getattr(response.usage, "total_tokens", 0) or 0
         ordered = sorted(response.data, key=lambda item: item.index)
         return [item.embedding for item in ordered]
+
+
+# Structured output (step W1.3): the fields of a deviation record, each with its JSON type
+# and, for the model, a description or the list of allowed values.
+DEVIATION_FIELDS: dict[str, dict[str, Any]] = {
+    "lot_id": {"type": "string", "description": "Lot ID such as L2604-022"},
+    "product": {"type": "string", "description": "Product family"},
+    "defect": {"type": "string", "description": "Observed defect in a few words"},
+    "affected_units": {"type": "integer", "description": "Number of affected modules"},
+    "severity": {"type": "string", "enum": ["minor", "major"]},
+}
+
+
+def json_schema_format(name: str, fields: dict[str, dict[str, Any]]) -> dict[str, Any]:
+    """Wrap field definitions into the response format of the Chat Completions interface.
+
+    The model then has to answer with a JSON object that has exactly these fields:
+    ``strict`` asks the endpoint to keep to the schema, ``required`` names every field and
+    ``additionalProperties: False`` allows no other. The schema fixes the format, not the
+    content, so code still has to check the values.
+
+    Args:
+        name: Name of the schema, for example ``"deviation_record"``.
+        fields: Field names, each with its JSON type and a description for the model.
+
+    Returns:
+        The ``response_format`` argument of ``LLMClient.chat``.
+    """
+    return {
+        "type": "json_schema",
+        "json_schema": {
+            "name": name,
+            "strict": True,
+            "schema": {
+                "type": "object",
+                "properties": fields,
+                "required": list(fields),
+                "additionalProperties": False,
+            },
+        },
+    }

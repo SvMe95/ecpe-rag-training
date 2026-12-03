@@ -11,6 +11,7 @@ from pe_rag.evaluation import (
     cohen_kappa,
     hit_rate_at_k,
     judge_answer,
+    load_judge_items,
     ndcg_at_k,
     read_results,
     recall_at_k,
@@ -44,6 +45,16 @@ def test_superseded_first_detects_an_old_revision_on_top():
 def test_citation_accuracy():
     assert citation_accuracy(["A", "X"], {"A"}) == 0.5
     assert citation_accuracy([], {"A"}) == 1.0
+
+
+def test_judge_items_carry_their_passage_as_one_search_hit():
+    items = load_judge_items()
+    assert len(items) == 12
+    for item in items:
+        (hit,) = item["hits"]
+        assert hit.chunk.text == item["context"]
+        assert item["context"].startswith(f"[{hit.doc_id}]")
+    assert items[0]["hits"][0].doc_id == "PS-101-C"
 
 
 def test_cohen_kappa():

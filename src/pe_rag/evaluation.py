@@ -9,6 +9,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
+from pe_rag.chunking import Chunk
 from pe_rag.config import EVAL_DIR
 from pe_rag.generation import format_context
 from pe_rag.llm import LLMClient
@@ -271,6 +272,29 @@ def judge_answer(
         "rationale": str(verdict.get("rationale", "")),
         "source": result.source,
     }
+
+
+def load_judge_items(name: str = "judge_validation.csv") -> list[dict[str, Any]]:
+    """Load the example answers with reference grades, each with its passage as a search hit.
+
+    Every row holds a question, an example answer, the reference answer, the passage the
+    answer was written from and the reference grades. ``judge_answer`` reads passages as
+    search hits, so the passage becomes one hit; its document ID is the ID in square
+    brackets at the start of the passage.
+
+    Args:
+        name: File name in ``data/eval``.
+
+    Returns:
+        The rows as dictionaries, each with the extra key ``hits``.
+    """
+    items: list[dict[str, Any]] = list(load_csv(name))
+    for item in items:
+        passage = item["context"]
+        doc_id = passage[1 : passage.index("]")] if passage.startswith("[") else "context"
+        chunk = Chunk(f"{doc_id}-judge", doc_id, passage, {"doc_id": doc_id, "title": doc_id})
+        item["hits"] = [SearchHit(chunk, 1.0, 1, "given")]
+    return items
 
 
 def _grade(value: Any) -> int:

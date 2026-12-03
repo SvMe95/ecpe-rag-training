@@ -44,9 +44,9 @@ text from the 33 PDF files of the corpus.
 
 `pyproject.toml` holds `pypdf` below 7.2: that release joins the cells of a table row in one line,
 which changes what the naive parser of walkthrough W3 shows and the baseline numbers of W4. It
-accepts `numpy` from 1.26 on: the code uses no feature of numpy 2, and all seven notebooks give
-the numbers of the reference run with numpy 1.26.4, pandas 2.2.3, matplotlib 3.10.0 and
-openai 2.54.0. A higher lower bound would make pip replace the numpy of the runtime while the
+accepts `numpy` from 1.26 on: the code uses no feature of NumPy 2, and all seven notebooks give
+the numbers of the reference run with NumPy 1.26.4, pandas 2.2.3, matplotlib 3.10.0 and
+openai 2.54.0. A higher lower bound would make pip replace the NumPy of the runtime while the
 session has it loaded.
 
 In the offline mode, plan B of the course, Colab also installs `onnxruntime` and downloads the
@@ -56,7 +56,7 @@ local embedding model (about 90 MB). `tokenizers` is preinstalled.
 
 | Model | Where it runs | Role | Notes |
 |---|---|---|---|
-| `gpt-6-luna` | OpenAI API | Generation, LLM-as-a-judge and the agent | The low-priced, fast model of the GPT-6 family. It can reason before it answers; the course sets the reasoning effort to `none`, so answers arrive fast and tool calls work through Chat Completions. Standard price on 2 December 2026: 0.10 USD per million input tokens and 0.50 USD per million output tokens; Batch and Flex processing cost half and answer more slowly. |
+| `gpt-6-luna` | OpenAI API | Generation, LLM-as-a-judge and the agent | The low-priced, fast model of the GPT-6 family. It can reason before it answers; the course sets the reasoning effort to `none`, so answers arrive fast and tool calls work through Chat Completions. Standard price, read on 30 November and again on 2 December 2026: 0.10 USD per million input tokens and 0.50 USD per million output tokens; Batch and Flex processing cost half and answer more slowly. |
 | `text-embedding-3-small` | OpenAI API | Embedding model, 1,536 dimensions | List price about 0.02 USD per million tokens. One indexing run of the corpus embeds about 22,000 tokens. |
 | all-MiniLM-L6-v2 (sentence-transformers), ONNX export packed by the Chroma project | Locally, files in `data/cache/models/` | Embedding model of the offline mode, 384 dimensions, about 90 MB | Small and fast on a laptop CPU, English only. The executed notebooks in `notebooks/with_outputs/` and `qa/eval_results.csv` were measured with it. |
 | ms-marco-MiniLM-L6-v2 (cross-encoder), optional | Locally | Reranker | Downloaded from Hugging Face only with `uv run python -m pe_rag.download_models --with-reranker`. Without it, the lexical fallback reranker runs and names itself in every output. |
@@ -67,7 +67,10 @@ embedding models score higher on public benchmarks such as
 [comparison of leaderboard models](https://modal.com/blog/mteb-leaderboard-article) advises a
 benchmark on your own data: the test set of walkthrough W4 decides whether a change pays off. For
 confidential data, serve an open-weight model on-premises with [vLLM](https://docs.vllm.ai/) or
-the [llama.cpp server](https://github.com/ggml-org/llama.cpp) and change `LLM_BASE_URL`.
+the [llama.cpp server](https://github.com/ggml-org/llama.cpp) and set the four settings that
+select the model service: `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL` and `EMBEDDING_MODEL`. The
+embeddings then go to the same server unless `EMBEDDING_BASE_URL` names another, so the chunks
+no longer leave the company network during indexing.
 
 A complete run of all seven notebooks sends about 75 chat requests and embeds about 210,000
 tokens. At the list prices above that is one to two US cents per participant. The
@@ -132,8 +135,9 @@ these tools.
 - **A client that adapts.** Models differ in what a request may contain. `pe_rag.llm` notices a
   rejected parameter, for example a temperature or a tool call together with reasoning, changes
   the request once per session and says so in one line.
-- **In-process vector store in NumPy.** The corpus has 46 documents and about 130 chunks, so
-  exact search takes milliseconds. No server, no Docker.
+- **In-process vector store in NumPy.** The corpus has 46 documents, which the plain pipeline of
+  W2 cuts into 125 chunks, so an exact search takes well under a millisecond. No server, no
+  Docker.
 - **BM25, reciprocal rank fusion and filters in plain Python.** You can read every line of the
   retrieval you measure.
 - **No RAG or agent framework.** The pipeline (`pe_rag.pipeline`) and the agent loop

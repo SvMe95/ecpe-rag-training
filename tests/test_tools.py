@@ -13,12 +13,16 @@ from pe_rag.agent import (
     check_output,
     screen_for_injection,
 )
-from pe_rag.llm import ChatResult
+from pe_rag.llm import ChatResult, ToolCall
 from pe_rag.tools import (
+    TOOLS,
     _connect_read_only,
+    count_deviations,
     draft_quality_ticket,
     estimate_junction_temperature,
+    get_deviations,
     get_lot_test_results,
+    register_deviations_tool,
     search_documents,
 )
 
@@ -125,3 +129,71 @@ def test_answer_without_a_source_is_flagged_and_traced():
     assert run.answer.endswith(OUTPUT_NOTE)
     assert run.tracer.events[-1].kind == "check"
     assert run.tracer.events[-1].status == "flagged"
+
+
+def test_deviations_tool_lists_the_deviation_of_the_sinter_lot():
+    result = get_deviations("L2604-022")
+    assert result["lot_id"] == "L2604-022"
+    assert [d["deviation_id"] for d in result["deviations"]] == ["DEV-2604-017"]
+
+
+def test_lot_without_deviations_gets_an_empty_list():
+    assert get_deviations("L2611-050")["deviations"] == []
+
+
+def test_deviations_tool_rejects_malformed_ids():
+    with pytest.raises(ValueError):
+        get_deviations("L2604-022' OR '1'='1")
+
+
+def test_count_deviations_counts_the_deviations_of_all_lots():
+    assert count_deviations() == 20
+
+
+@pytest.fixture
+def deviations_tool():
+    # Register the fifth tool for one test only, so every other test sees the four tools.
+    spec = register_deviations_tool()
+    yield spec
+    TOOLS.pop(spec.name, None)
+
+
+def test_the_deviations_tool_is_not_a_built_in_tool():
+    assert "get_deviations" not in TOOLS
+    assert len(TOOLS) == 4
+
+
+def test_registering_the_deviations_tool_offers_it_with_a_strict_schema(deviations_tool):
+    assert TOOLS["get_deviations"] is deviations_tool
+    assert deviations_tool.function is get_deviations
+    parameters = deviations_tool.parameters
+    assert parameters["properties"]["lot_id"]["pattern"] == r"^L\d{4}-\d{3}$"
+    assert parameters["required"] == ["lot_id"]
+    assert parameters["additionalProperties"] is False
+    assert not deviations_tool.requires_confirmation
+    assert deviations_tool.schema()["function"]["name"] == "get_deviations"
+
+
+class AsksForDeviations:
+    """A model client that asks for the deviations of one lot, then answers with a text."""
+
+    mode = "test"
+
+    def __init__(self) -> None:
+        self.requests = 0
+
+    def chat(self, messages: list, tools: list | None = None, **kwargs: object) -> ChatResult:
+        self.requests += 1
+        if self.requests == 1:
+            call = ToolCall("call-1", "get_deviations", {"lot_id": "L2604-022"})
+            return ChatResult("", tool_calls=[call], source="test")
+        return ChatResult("Lot L2604-022 has one deviation, DEV-2604-017.", source="test")
+
+
+def test_the_agent_runs_the_registered_deviations_tool(deviations_tool):
+    agent = Agent(llm=AsksForDeviations(), tools=["get_deviations"])
+    run = agent.run("Which deviations are recorded for lot L2604-022?")
+    assert run.tools_used == ["get_deviations"]
+    assert run.steps[0].status == "ok"
+    assert "DEV-2604-017" in run.steps[0].result
+    assert run.stop_reason == "answered"

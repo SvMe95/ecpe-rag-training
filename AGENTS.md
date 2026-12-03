@@ -1,6 +1,6 @@
 # Instructions for coding agents
 
-This repository is the participant package of a one-day training on retrieval-augmented
+This repository is the participant package of a one-day course on retrieval-augmented
 generation and agents for power electronics manufacturing: seven notebooks, synthetic data and
 the Python package `pe_rag`. Participants ran the notebooks in Google Colab during the course
 and use the repository afterwards for their own use case. They have limited Python experience,

@@ -11,10 +11,10 @@ your course, then send it.
 
 Dear participant,
 
-the morning of the training explains how language models, retrieval-augmented generation and
+the morning of the course explains how language models, retrieval-augmented generation and
 agents work. In the afternoon you run a small, complete engineering assistant step by step
 yourself. You will not have to write code. Everything runs in Google Colab, a service that
-lends you a computer in the browser, so nothing is installed on your laptop. Please check
+gives you a rented computer in the browser, so nothing is installed on your laptop. Please check
 two things before the course day; it takes about five minutes.
 
 ## What you need
@@ -25,7 +25,7 @@ two things before the course day; it takes about five minutes.
 - Internet access that reaches `colab.research.google.com` and `github.com`. On the course
   day you can use the guest network of the venue: <network details>.
 
-You do not need an API key before the course. You receive the key of the course in the room.
+You do not need an API key before the course. You receive the course key in the room.
 
 ## The five-minute test
 
@@ -103,8 +103,9 @@ Colab, for example with a model endpoint of your company.
    embedding model for the offline mode (about 90 MB).
 4. For live answers, copy `.env.example` to `.env` and enter your API key in the line
    `LLM_API_KEY=`. Endpoint and model names then come from `course.env`. For another provider
-   or a model in your own data centre, fill in the lines `LLM_BASE_URL=` and `LLM_MODEL=` as
-   well. Without a key the notebooks ask for one in a hidden field; press Enter to work offline.
+   or a model in your own data centre, fill in the lines `LLM_BASE_URL=`, `LLM_MODEL=` and
+   `EMBEDDING_MODEL=` as well: with the key, these are the four settings that select the model
+   service. Without a key the notebooks ask for one in a hidden field; press Enter to work offline.
 5. Start JupyterLab with `uv run jupyter lab`, open `notebooks/00_setup_check.ipynb` and choose
    *Run*, then *Run All Cells*. Every check prints `Checkpoint passed`.
 

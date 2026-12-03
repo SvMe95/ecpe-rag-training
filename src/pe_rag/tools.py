@@ -404,3 +404,76 @@ TOOLS: dict[str, ToolSpec] = {
 def tool_schemas(names: Iterable[str] | None = None) -> list[dict[str, Any]]:
     """Return the Chat Completions definitions of the named tools (default: all)."""
     return [TOOLS[name].schema() for name in (names or TOOLS)]
+
+
+# A fifth tool for step W6.3, built on the pattern of the four above. It is not one of the
+# four built-in tools: it joins TOOLS only when register_deviations_tool() is called, so the
+# agents of walkthrough W5 keep their four tools.
+def get_deviations(lot_id: str) -> dict[str, Any]:
+    """List the deviations recorded for one production lot (read-only).
+
+    The pattern of ``get_lot_test_results``: the lot ID is checked before the database is
+    opened, the connection is read-only, and the query takes the lot ID as a parameter
+    instead of pasting it into the SQL text, so no argument can change the query.
+
+    Args:
+        lot_id: Lot number of the form ``L<yymm>-<nnn>``, e.g. ``L2604-022``.
+
+    Returns:
+        The lot ID and its deviations, oldest first; the list is empty for a lot without
+        deviations.
+
+    Raises:
+        ValueError: If ``lot_id`` does not have the expected form.
+    """
+    if not LOT_ID_PATTERN.fullmatch(lot_id):
+        raise ValueError(f"lot_id {lot_id!r} does not have the form L2607-031")
+    con = _connect_read_only()
+    try:
+        rows = con.execute(
+            "SELECT * FROM deviations WHERE lot_id = ? ORDER BY opened", (lot_id,)
+        ).fetchall()
+    finally:
+        con.close()
+    return {"lot_id": lot_id, "deviations": [dict(row) for row in rows]}
+
+
+def count_deviations() -> int:
+    """Return how many deviations the production database holds for all lots (read-only)."""
+    con = _connect_read_only()
+    try:
+        return con.execute("SELECT COUNT(*) FROM deviations").fetchone()[0]
+    finally:
+        con.close()
+
+
+def register_deviations_tool() -> ToolSpec:
+    """Offer ``get_deviations`` to the agent as a fifth tool.
+
+    A tool is the function plus what the model reads about it: a description and a JSON
+    schema of the parameters. The schema repeats the lot ID pattern and allows no other
+    argument. A tool that only reads needs no confirmation by a person.
+
+    Returns:
+        The new tool, now also in ``TOOLS`` under its name.
+    """
+    spec = ToolSpec(
+        name="get_deviations",
+        function=get_deviations,
+        description="List the deviations recorded for one production lot, for example L2604-022.",
+        parameters={
+            "type": "object",
+            "properties": {
+                "lot_id": {
+                    "type": "string",
+                    "pattern": f"^{LOT_ID_PATTERN.pattern}$",
+                    "description": "Lot ID such as L2604-022",
+                }
+            },
+            "required": ["lot_id"],
+            "additionalProperties": False,
+        },
+        requires_confirmation=False,
+    )
+    TOOLS[spec.name] = spec
+    return spec

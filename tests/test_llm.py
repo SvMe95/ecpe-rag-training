@@ -1,5 +1,9 @@
-"""Tests for the request adaptations of the LLM client, with a fake endpoint."""
+"""Tests for the request adaptations of the LLM client, with a fake endpoint.
 
+The last tests cover the JSON schema format of structured output (step W1.3).
+"""
+
+import json
 from dataclasses import replace
 from types import SimpleNamespace
 
@@ -7,7 +11,7 @@ import pytest
 
 from pe_rag import llm
 from pe_rag.config import get_settings
-from pe_rag.llm import LLMClient
+from pe_rag.llm import DEVIATION_FIELDS, LLMClient, json_schema_format
 
 MESSAGES = [{"role": "user", "content": "Name one task of a power module."}]
 
@@ -197,3 +201,27 @@ def test_error_explanations_never_repeat_a_key():
     other = llm.explain_error(ValueError(f"bad request with {long_key} inside"))
     assert "sk-proj" not in other
     assert "[removed]" in other
+
+
+def test_json_schema_format_asks_for_exactly_the_given_fields():
+    response_format = json_schema_format("deviation_record", DEVIATION_FIELDS)
+    assert response_format["type"] == "json_schema"
+    assert response_format["json_schema"]["name"] == "deviation_record"
+    assert response_format["json_schema"]["strict"] is True
+    schema = response_format["json_schema"]["schema"]
+    assert schema["properties"] == DEVIATION_FIELDS
+    assert schema["required"] == list(DEVIATION_FIELDS)
+    assert schema["additionalProperties"] is False
+
+
+def test_the_deviation_record_has_the_schema_fields_and_a_number_offline():
+    note = "Lot L2604-022 of the SH1200 shows delamination. 14 modules affected, lot stopped."
+    client = LLMClient(replace(get_settings(), offline=True))
+    reply = client.chat(
+        [{"role": "user", "content": note}],
+        response_format=json_schema_format("deviation_record", DEVIATION_FIELDS),
+    )
+    record = json.loads(reply.text)
+    assert set(record) == set(DEVIATION_FIELDS)
+    assert record["lot_id"] == "L2604-022"
+    assert record["affected_units"] == 14
