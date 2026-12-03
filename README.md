@@ -66,6 +66,7 @@ repository or public documents only, and nothing confidential from your company.
 | `docs/` | Setup guide, a tour of the code, glossary, cheat sheet and notes on the tools used |
 | `tests/` | Unit tests, among them a mock endpoint that stands in for the API |
 | `course.env` | The settings of the course: endpoint and model names, no key |
+| `LICENSE`, `LICENSE-CC-BY-4.0.txt`, `CITATION.cff` | The two licences of the material and how to cite it, see the end of this page |
 
 `docs/code_tour.md` lists, for every step of every walkthrough, the function to read. The
 pipeline is plain Python without a framework, so that every step is visible.
@@ -86,3 +87,22 @@ pipeline is plain Python without a framework, so that every step is visible.
 
 The section "Going further" at the end of each notebook names next steps for your own use
 case, and walkthrough W6 runs the pipeline on a document of your own.
+
+## Licence and citation
+
+The course material is by Sven Meier. You may use, share and adapt it, also commercially,
+provided that you name him as the author.
+
+| Part | Licence |
+|---|---|
+| The code in `src/pe_rag/` and `tests/` and the code cells of the notebooks | MIT licence, see [LICENSE](LICENSE) |
+| Everything else, such as the texts of the notebooks, `docs/`, the fictional data in `data/` and `qa/eval_results.csv` | Creative Commons Attribution 4.0 International (CC BY 4.0), see [LICENSE-CC-BY-4.0.txt](LICENSE-CC-BY-4.0.txt) |
+
+Copies of the code keep the copyright notice of `LICENSE`. Material that you share or adapt
+names the author, the title, this repository and the licence, for example:
+
+> Sven Meier (2026). RAG and agents in power electronics manufacturing: participant package of
+> the ECPE one-day training. https://github.com/SvMe95/ecpe-rag-training. CC BY 4.0.
+
+`CITATION.cff` holds the same details, and GitHub offers them in several formats under *Cite
+this repository*. The Python packages that the code installs keep their own licences.

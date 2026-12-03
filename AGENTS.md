@@ -19,6 +19,7 @@ so clarity matters more than brevity.
 | `qa/eval_results.csv` | Evaluation results of the reference run |
 | `docs/` | Setup guide, code tour, glossary, cheat sheet, tech stack |
 | `tests/` | Unit tests; `mock_endpoint.py` is a local stand-in for an OpenAI-compatible API |
+| `LICENSE`, `LICENSE-CC-BY-4.0.txt`, `CITATION.cff` | MIT licence for the code, CC BY 4.0 for the other material, and how to cite the author |
 
 ## Setup and commands
 
@@ -61,6 +62,9 @@ setup cells of each notebook clone the repository and call `pe_rag.colab.install
 - The PDF readers are held to the releases the course was measured with (`pyproject.toml`).
   A newer release can change the extracted text and with it every measured result.
 - Do not weaken or delete a test to make it pass. Fix the code instead.
+- Keep the licence files and `CITATION.cff`. Code copied into another project keeps the
+  copyright notice of `LICENSE`, and other material that is shared or adapted names its author
+  as the README describes under "Licence and citation".
 
 ## Helping a participant
 

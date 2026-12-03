@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use or adapt this material, please cite it as below."
+title: "RAG and agents in power electronics manufacturing: participant package of the ECPE one-day training"
+abstract: >-
+  Notebooks, the Python package pe_rag and fictional data of the afternoon of a one-day
+  ECPE training on retrieval-augmented generation (RAG) and agents in power electronics
+  manufacturing. The notebooks run in Google Colab.
+type: software
+authors:
+  - family-names: Meier
+    given-names: Sven
+repository-code: "https://github.com/SvMe95/ecpe-rag-training"
+url: "https://github.com/SvMe95/ecpe-rag-training"
+license:
+  - MIT
+  - CC-BY-4.0
+version: "1.0.0"
+date-released: "2026-12-03"
+keywords:
+  - retrieval-augmented generation
+  - agents
+  - large language models
+  - power electronics
+  - manufacturing
+  - training
