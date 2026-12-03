@@ -91,7 +91,7 @@ case, and walkthrough W6 runs the pipeline on a document of your own.
 ## Licence and citation
 
 The course material is by Sven Meier. You may use, share and adapt it, also commercially,
-provided that you name him as the author.
+provided that you name the author.
 
 | Part | Licence |
 |---|---|
