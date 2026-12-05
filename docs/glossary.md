@@ -161,10 +161,9 @@ dates.
 | Checkpoint | A notebook cell that tests the result of a step and prints "Checkpoint passed" or what to fix. |
 | Walkthrough | An afternoon block (W1 to W6) in which the instructor runs a finished notebook step by step and opens the code that produced each result. Participants run the same cells; nobody has to write code. |
 | Step | One part of a walkthrough with its own ID, for example W2.3, and a time in minutes. The step IDs are the same in the notebook and in the walkthrough deck. |
-| PRIMM | Predict, Run, Investigate, Modify, Make: a method for learning from existing code (Sentance, Waite and Kallia, 2019). Walkthrough steps use the first three stages as moves 1 to 3 and end with a checkpoint where a result can be checked; some offer Modify as an optional fifth move. Make is the "Going further" section for the time after the course. |
-| Predict cell | A question before a code cell runs: the room says what the cell will show, so the output becomes a test of understanding. |
-| Investigate cell | A `show_code(...)` call that prints the function behind a result with its file and line numbers, and a question about one line. |
-| Modify cell | An optional cell in which one value can be changed and run again; later steps do not depend on it. |
+| Theory quote | The quote under the heading of a walkthrough step: one or two takeaways of the morning, word for word as slide titles of the theory deck, with their module (T1 to T6). The step shows this idea in code. |
+| `show_code` cell | A `show_code(...)` call that prints the function behind a result with its file and line numbers in `src/pe_rag/`. |
+| Variation cell | An optional cell that changes one value and runs again. It uses variables of its own, so later steps do not depend on it. |
 
 ## Power electronics manufacturing
 

@@ -1,10 +1,10 @@
 # RAG and agents in power electronics manufacturing: the code of the afternoon
 
-This repository is the participant package of the one-day ECPE training on
-retrieval-augmented generation (RAG) and agents. The morning of the course explains how
-language models, RAG and agents work. In the afternoon you run a small, complete engineering
-assistant step by step in Google Colab. The code is finished: you predict what a cell will
-show, run it and read the function behind the result. You do not have to write code.
+This repository is the participant package of the one-day ECPE training on retrieval-augmented
+generation (RAG) and agents. The morning of the course explains how language models, RAG and agents
+work. In the afternoon you run a small, complete engineering assistant step by step in Google Colab.
+Each step takes up an idea of the morning. You run its finished cells and read the output and the
+function behind the result. You do not have to write code.
 
 All company data is fictional. Varnholt Power Modules, its products, lots, documents and
 measurements were invented for this course. The values are realistic, but they are not for
