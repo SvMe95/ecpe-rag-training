@@ -1,0 +1,14 @@
+# Python and tooling
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Secrets: never commit your real configuration
+.env
+
+# Caches and results of a run: stored embeddings, agent traces and your own evaluation run
+data/cache/*
+!data/cache/.gitkeep

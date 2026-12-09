@@ -1,0 +1,3 @@
+config,recall_at_5,hit_rate_at_5,mrr,ndcg_at_5,superseded_first,value_in_context,embedding_backend,reranker,produced_by
+baseline,0.925,0.975,0.798,0.800,0.175,0.577,text-embedding-3-small (API),none,04_evaluation
+improved,0.988,1.000,0.942,0.940,0.000,1.000,text-embedding-3-small (API),"lexical reranker (word comparison, no model)",04_evaluation

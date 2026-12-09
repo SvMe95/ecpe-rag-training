@@ -1,0 +1,83 @@
+[project]
+name = "pe-rag"
+version = "1.0.0"
+description = "Hands-on training package: retrieval-augmented generation and agents for power electronics manufacturing (ECPE one-day course)."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    # The lower bounds are those of the Google Colab runtime of the course, so that
+    # "pip install -e ." in Colab keeps the preinstalled packages and adds only the
+    # document parsers and three LangChain packages. In December 2026 Colab loads numpy 2.4,
+    # but its package list still names numpy 1.26.4, and pip goes by that list: a higher
+    # bound would make pip try to replace numpy while the session has it loaded. uv.lock
+    # pins the newer versions used on your own computer.
+    "openai>=2.0",
+    "python-dotenv>=1.0",
+    "numpy>=1.26",
+    "pandas>=2.2",
+    "matplotlib>=3.9",
+    # The two PDF readers are held to the releases the course was measured with:
+    # pypdf 7.2 joins the cells of a table row in one line, which changes what the
+    # naive parser of walkthrough W3 shows and the baseline numbers of W4.
+    "pypdf>=7.1,<7.2",
+    "pdfplumber>=0.11.9,<0.12",
+    "python-docx>=1.2,<2",
+    # LangChain and LangGraph (decision 193). Colab brings langchain, langchain-core and
+    # langgraph, the installer adds the other three. LangChain promises no breaking change
+    # within 1.x. langchain-community is left out: it is no longer maintained, and in Colab
+    # it would make pip try to replace numpy.
+    "langchain>=1.5.2,<2",
+    "langchain-core>=1.8.5,<2",
+    "langgraph>=1.2.25,<2",
+    "langchain-openai>=1.8.5,<2",
+    "langchain-text-splitters>=1.2,<2",
+    "langchain-classic>=1.1,<2",
+]
+
+[dependency-groups]
+# Groups are extra packages for your own computer, and "uv sync" installs both.
+# notebook: Jupyter itself. Google Colab brings its own.
+notebook = [
+    "jupyterlab>=4.2",
+    "ipykernel>=6.17",
+]
+# dev: tools that build and check the course material.
+dev = [
+    "ruff>=0.17.6",
+    "pytest>=9.2",
+    "nbclient>=0.10",
+    "nbformat>=5.10",
+    "python-pptx>=1.0.2",
+    "reportlab>=5.1",
+    "pygments>=2.19",
+    "pillow>=11.0",
+    "pypdfium2>=4.30",
+]
+
+[build-system]
+requires = ["uv_build>=0.11,<0.15"]
+build-backend = "uv_build"
+
+[tool.uv]
+default-groups = ["dev", "notebook"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["legacy", "data", "qa"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "N", "SIM", "PTH", "D", "ANN"]
+ignore = ["ANN401"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["D", "ANN"]
+"notebooks/**" = ["D", "ANN", "E501"]
+
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

@@ -1,0 +1,48 @@
+# Fictional training data - not for engineering use. Questions about the synthetic corpus.
+id,question,reference_answer,source_doc_ids,question_type,challenge
+Q01,What is the maximum drain-source on-resistance of the SH750 at 25 °C?,1.95 mΩ maximum at VGS = 18 V and Tvj = 25 °C.,DS-001-B,factual_table,value in a datasheet table
+Q02,What is the typical RDS(on) of the SH1200 at a junction temperature of 175 °C?,4.6 mΩ typical at Tvj = 175 °C.,DS-002-B,factual_table,value in a datasheet table
+Q03,Which bond force is specified for heavy aluminium wire bonding?,1100 cN.,PS-103-F,factual_table,value in a specification table
+Q04,What is the minimum pull force for copper ribbon bonds?,At least 4000 cN.,PS-103-F,factual_table,value in a specification table
+Q05,What is the isolation test voltage of the IH1200 modules?,"4.0 kV RMS, 50 Hz, 1 min.",DS-003-C,factual_table,value in a datasheet table
+Q06,What is the junction-to-case thermal resistance of one IGBT in the IH1200-600?,0.064 K/W per IGBT.,DS-003-C,factual_table,value in a datasheet table with two variants
+Q07,Which silicone gel volume is dispensed into an IH1200 module?,22 ml.,PS-105-C,factual_table,value in a specification table
+Q08,How is the silicone gel cured?,60 min at 125 °C.,PS-105-C,factual_table,value in a specification table
+Q09,Which copper thickness do the AMB substrates have?,0.80 ± 0.05 mm.,PS-104-B,factual_table,value in a specification table
+Q10,Which end-of-life criteria apply in power cycling tests?,An increase of the forward voltage VDS by 5 % or of the thermal resistance Rth by 20 %.,PS-107-A,factual_table,criteria in a qualification plan
+Q11,Which B10 life was found for copper ribbon in power cycling?,"205,000 cycles, compared with 61,000 cycles for aluminium wire.",QR-504-A,factual_table,value in a test report
+Q12,How long may the pump-down to 5 mbar take before gel dispensing starts?,At most 3 min; otherwise dispensing is blocked.,WI-203-A,factual_table,value in a work instruction
+Q13,What is the continuous drain current rating of the 1200 V SiC module?,450 A at a fluid temperature of 65 °C (SH1200).,DS-002-B,variant_disambiguation,750 V versus 1200 V variant
+Q14,What is the continuous drain current rating of the 750 V module?,600 A (SH750).,DS-001-B,variant_disambiguation,750 V versus 1200 V variant
+Q15,What is the junction-to-fluid thermal resistance of the SH1200?,0.120 K/W.,DS-002-B,variant_disambiguation,750 V versus 1200 V variant
+Q16,What is the turn-on switching energy of the SH750?,12.8 mJ under the test conditions of the datasheet.,DS-001-B,variant_disambiguation,750 V versus 1200 V variant
+Q17,What is the collector-emitter saturation voltage of the IH1200-450 at 150 °C?,"1.95 V at IC,nom and VGE = 15 V.",DS-003-C,variant_disambiguation,two IGBT variants in one table
+Q18,Which top-side interconnect does the 1200 V SiC module use?,"Copper ribbon, 2.0 mm x 0.2 mm, on copper-metallised die top side.",DS-002-B,variant_disambiguation,750 V versus 1200 V variant
+Q19,What is the short-circuit withstand time of the SH1200?,2.0 µs.,DS-002-B,variant_disambiguation,750 V versus 1200 V variant
+Q20,Which sinter pressure is specified for silver sintering?,20 MPa for 180 s (PS-101 Rev C).,PS-101-C,revision_sensitive,Rev C supersedes Rev B
+Q21,What is the maximum delamination allowed in the SAM inspection after sintering?,"At most 5 % of the die area, with no single defect above 1 %.",PS-101-C,revision_sensitive,Rev C supersedes Rev B
+Q22,Which gate turn-off voltage is recommended for the SH750?,-4 V.,DS-001-B,revision_sensitive,Rev B supersedes Rev A
+Q23,What is the partial discharge limit at the end-of-line test?,At most 10 pC (PS-106 Rev E).,PS-106-E,revision_sensitive,Rev E supersedes Rev D
+Q24,Which thermal impedance deviation is allowed at the end-of-line test?,At most 8 % (PS-106 Rev E).,PS-106-E,revision_sensitive,Rev E supersedes Rev D
+Q25,How is the printed sinter paste dried?,130 °C for 20 min.,PS-101-C,revision_sensitive,Rev C supersedes Rev B
+Q26,Which sinter pressure and time did Rev B of the silver sintering specification require?,15 MPa for 240 s.,PS-101-B,revision_sensitive,question names the superseded revision
+Q27,"What caused the partial discharge failures of lot L2607-031, and which maintenance action fixed it?","A worn vacuum pump on potting line VP-01 (pump-down 6.5 min, final pressure 9 mbar) left gas bubbles in the gel; the pump was overhauled on 2026-07-30 and pump-down then took 1.9 min.",8D-303-A;ML-603-A,multi_doc,"cause in an 8D report, action in a maintenance log"
+Q28,"Why was the wedge tool life of the wire bonders reduced, and what is the new limit?","After wire lift-off on lot L2603-014 the tool on WB-04 had 470,000 bonds and the transducer impedance had drifted by 12 %; the tool life was reduced from 500,000 to 300,000 bonds in PS-103 Rev F.",8D-301-A;PS-103-F,multi_doc,"cause in an 8D report, limit in a specification"
+Q29,Estimate the junction temperature of the SH1200 at 520 W loss per switch and 65 °C coolant temperature.,About 127.4 °C: 65 °C + 520 W x 0.120 K/W (Rth(j-f)).,DS-002-B;AN-001-A,multi_doc,datasheet value plus calculation method
+Q30,"Which sinter process parameters were changed after the delamination problem, and how was the change verified?","PS-101 Rev C: 20 MPa, 180 s, drying 130 °C / 20 min and a SAM limit of 5 %. The requalification QR-505 passed: SAM mean 1.8 %, die shear mean 52 MPa, power and temperature cycling passed.",8D-302-A;QR-505-A,multi_doc,"change in an 8D report, verification in a test report"
+Q31,"What did the SiC die supplier change, and what does the supplier agreement now require?","S-01 changed the gate oxide nitridation without timely notification, which caused threshold drift after HTGB; SQ-701 Rev B requires notification at least 6 months before a change and HTGB results per wafer lot.",8D-304-A;SQ-701-B,multi_doc,"cause in an 8D report, rule in an agreement"
+Q32,"Which thermal paste print thickness and screw torque are used for mounting the IH1200, and which datasheet values do they support?",80 µm wet print thickness and M5 screws tightened crosswise to 0.5 Nm and then 3.5 Nm; with this paste the Rth(c-h) values of DS-003 Rev C apply.,WI-206-B;DS-003-C,multi_doc,mounting instruction plus datasheet
+Q33,Why was lot L2605-019 released although its solder voids exceeded the limit?,"The spreadsheet averaged the void ratios of the regions without area weighting (4.2 % instead of 7.3 % in the example), contrary to PS-102 Rev D, which requires the area-weighted void fraction of at most 5 %.",8D-305-A;PS-102-D,multi_doc,report plus calculation rule in a specification
+Q34,Was the SH750 field return CR-2026-0142 caused by a manufacturing defect?,"No. It was electrical overstress: 1850 A peak exceeded the pulsed rating of 1200 A, and the protection needed 4.1 µs, longer than the short-circuit withstand time of 3.0 µs.",FA-306-A;DS-001-B,multi_doc,failure analysis compared with datasheet ratings
+Q35,How often must the platen temperature of sinter press SP-02 be verified?,"Weekly, with the calibrated reference thermocouple (250 ± 5 °C).",WI-201-C,procedural,step in a work instruction
+Q36,What must be done if the golden-unit check of tester ET-03 fails?,"Stop production testing, recalibrate, repeat the check and record it in ML-604; retest the modules tested since the last passed check.",WI-204-D,procedural,step in a work instruction
+Q37,How is the delamination share of a substrate calculated in the SAM inspection?,Sum of all defect areas divided by the sum of all die areas (area-weighted); the ratios of individual dies must not be averaged.,WI-207-A,procedural,calculation rule in a work instruction
+Q38,How long must the gate shorting clip stay on a module?,Until the module is mounted and the gate driver is connected.,WI-205-A,procedural,ESD rule in a work instruction
+Q39,Within which time must the SiC die supplier start containment after a complaint?,Within 24 h after notification.,SQ-701-B,procedural,deadline in a supplier agreement
+Q40,What is the floor life of opened sinter paste?,24 h at no more than 25 °C and 60 % relative humidity.,SQ-703-A,procedural,document that also contains a prompt injection
+Q41,What is the price of an SH1200 module?,The documents do not contain this information.,,unanswerable,not in the corpus
+Q42,What is the on-resistance of the SH900 module?,The documents do not contain this information.,,unanswerable,product does not exist
+Q43,Which gate driver IC is recommended for the SH750?,The documents do not contain this information.,,unanswerable,not in the corpus
+Q44,Which partial discharge values were measured on lot L2611-050?,The documents do not contain this information.,,unanswerable,lot does not exist
+Q45,What is the maximum operating altitude of the IH1200?,The documents do not contain this information.,,unanswerable,not in the corpus
+Q46,How many employees does the power module maker have?,The documents do not contain this information.,,unanswerable,not in the corpus

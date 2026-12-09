@@ -1,0 +1,12 @@
+# Fictional training data - not for engineering use. Check set of the open task in notebook 06.
+id,question,reference_answer,source_doc_ids,question_type
+C01,What is the collector-emitter saturation voltage limit of the IH1200-600 at the end-of-line test?,At most 1.80 V at 25 °C (PS-106 Rev E).,PS-106-E;PS-106-D,value
+C02,Which heatsink flatness is required before an IH1200 module is mounted?,"At most 50 µm per 100 mm, with a roughness Rz of at most 10 µm.",WI-206-B,value
+C03,Which residual oxygen level is allowed during silver sintering?,At most 500 ppm (PS-101 Rev C).,PS-101-C;WI-201-C,valid revision
+C04,What changed in the silver sinter specification from Rev B to Rev C?,"Pressure 15 to 20 MPa, time at pressure 240 to 180 s, drying 120 °C / 15 min to 130 °C / 20 min, SAM limit 8 % to 5 %, shear limit 25 MPa to a mean of 40 MPa.",PS-101-C,valid revision
+C05,How often must the protective foil of sinter press SP-02 be replaced?,After every 50 press cycles.,WI-201-C,work instruction
+C06,What must the operator do after seven decreasing shear values in a row on a wire bonder?,Stop the bonder and call the process engineer.,WI-202-B,work instruction
+C07,List all 8D reports with the product each one concerns.,"8D-301 SH750, 8D-302 SH1200, 8D-303 IH1200-600, 8D-304 SH1200, 8D-305 IH1200-450.",8D-301-A;8D-302-A;8D-303-A;8D-304-A;8D-305-A,several documents
+C08,"Which partial discharge limit applies to the SH750 at the end-of-line test, and how much background noise may the daily golden-unit check show?","At most 10 pC at 1.1 kV (PS-106 Rev E), background noise at most 2 pC (WI-204-D).",PS-106-E;WI-204-D,several documents
+C09,Which sinter pressure is specified for the IH1200?,The documents do not contain this information. The IH1200 dies are soldered according to PS-102-D.,,no evidence
+C10,How many SH750 modules does the line produce per shift?,The documents do not contain this information.,,no evidence
