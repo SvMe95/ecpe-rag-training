@@ -26,6 +26,7 @@ from pe_rag.walkthrough import (
     ask_repeatedly,
     line_with,
     locate,
+    section,
     show_code,
     show_hits,
     show_lines,
@@ -85,6 +86,15 @@ def test_line_with_finds_the_word_and_skips_the_data_notice() -> None:
 def test_show_lines_prints_from_the_first_matching_line(capsys: pytest.CaptureFixture[str]) -> None:
     show_lines("a\nTable 1\nrow 1\nrow 2\nrow 3", "Table 1", 2)
     assert capsys.readouterr().out.split() == ["Table", "1", "row", "1"]
+
+
+def test_section_prints_one_line_of_fixed_width(capsys: pytest.CaptureFixture[str]) -> None:
+    section("Answer")
+    section()
+    titled, plain = capsys.readouterr().out.splitlines()
+    assert titled.startswith("---- Answer ---")
+    assert len(titled) == len(plain) == 72
+    assert set(plain) == {"-"}
 
 
 def hit(doc_id: str, score: float, current: bool = True) -> tuple[Document, float]:

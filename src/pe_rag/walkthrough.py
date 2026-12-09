@@ -166,6 +166,18 @@ def line_with(text: str, word: str) -> str:
     return (content or lines)[0]
 
 
+SECTION_WIDTH = 72
+
+
+def section(title: str = "") -> None:
+    """Print a separator line, with a short title if given, between blocks of one output."""
+    if not title:
+        print("-" * SECTION_WIDTH)
+        return
+    head = f"---- {title} "
+    print(head + "-" * max(4, SECTION_WIDTH - len(head)))
+
+
 def show_lines(text: str, first: str, count: int) -> None:
     """Print ``count`` lines of a text, from the first line that contains ``first`` (step W3.1)."""
     lines = text.splitlines()
