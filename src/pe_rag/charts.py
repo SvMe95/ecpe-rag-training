@@ -414,10 +414,10 @@ def plot_agreement(judge: list[int], reference: list[int], kappa_text: str) -> N
     import matplotlib.pyplot as plt  # imported here, because only the notebooks draw charts
 
     cells = {
-        (1, 1): ("beide: treu", LIGHT_GREEN, GREEN),
+        (1, 1): ("beide: belegt", LIGHT_GREEN, GREEN),
         (1, 0): ("Judge zu streng", LIGHT_RED, RED),
         (0, 1): ("Judge zu nachsichtig", LIGHT_RED, RED),
-        (0, 0): ("beide: nicht treu", LIGHT_GREEN, GREEN),
+        (0, 0): ("beide: nicht belegt", LIGHT_GREEN, GREEN),
     }
     agree = sum(a == b for a, b in zip(judge, reference, strict=True))
     with plt.rc_context(CHART_STYLE):
@@ -441,8 +441,8 @@ def plot_agreement(judge: list[int], reference: list[int], kappa_text: str) -> N
             )
         ax.set_xlim(0, 2)
         ax.set_ylim(2, 0)
-        ax.set_xticks([0.5, 1.5], ["Judge: treu", "Judge: nicht treu"])
-        ax.set_yticks([0.5, 1.5], ["Referenz: treu", "Referenz: nicht treu"])
+        ax.set_xticks([0.5, 1.5], ["Judge: belegt", "Judge: nicht belegt"])
+        ax.set_yticks([0.5, 1.5], ["Referenz: belegt", "Referenz: nicht belegt"])
         ax.xaxis.tick_top()
         ax.tick_params(length=0)
         for side in ("left", "bottom", "top", "right"):
@@ -830,7 +830,7 @@ def plot_error_split(kinds: Mapping[str, Mapping[str, Sequence[str]]]) -> None:
             "#ECEEF2",
             "#555555",
         ),
-        "retrieval error": (1, 1, "Retrievalfehler", LIGHT_RED, RED),
+        "retrieval error": (1, 1, "Retrieval-Fehler", LIGHT_RED, RED),
     }
     with plt.rc_context(CHART_STYLE):
         fig, axes = plt.subplots(1, len(kinds), figsize=(5.6 * len(kinds), 4.4))

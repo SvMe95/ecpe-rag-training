@@ -4,7 +4,7 @@ Notebook-Reihe zu Tag 2 der ECPE-Schulung „KI für Produktionsprozesse von Kom
 Antriebssysteme“. Der Theorieteil erklärt, wie Sprachmodelle, RAG und Agenten arbeiten. In den
 Notebooks läuft ein kleiner, vollständiger Assistent für technisches Fachwissen Schritt für Schritt
 in Google Colab. Die Codezellen sind fertig, eigener Code ist nicht nötig.
-Daten: 46 fiktive Dokumente eines Herstellers von Leistungsmodulen, 46 Testfragen mit
+Die Daten sind 46 fiktive Dokumente eines Herstellers von Leistungsmodulen, 46 Testfragen mit
 Referenzantwort und eine fiktive Produktionsdatenbank.
 
 ## Notebooks
@@ -32,7 +32,7 @@ Ausgabe des eigenen Laufs.
 
 1. Ein Notebook in der Tabelle über *Colab* öffnen, zum Beispiel W1, und mit einem Google-Konto
    anmelden.
-2. Den Kursschlüssel als Secret speichern: das Schlüsselsymbol am linken Rand von Colab
+2. Den Kursschlüssel als Secret speichern. Dazu das Schlüsselsymbol am linken Rand von Colab
    (*Secrets*) anklicken, *Add new secret* wählen, als Name `LLM_API_KEY` und als Wert den
    Kursschlüssel eintragen und *Notebook access* einschalten. Das Secret gehört zum Google-Konto
    und gilt damit für alle Notebooks. Fragt ein anderes Notebook nach dem Zugriff, *Grant access*
@@ -55,7 +55,7 @@ Unternehmen.
 
 ## Weg B: eigener Rechner
 
-Voraussetzung: Python 3.12 oder neuer und [uv](https://docs.astral.sh/uv/).
+Voraussetzung ist Python 3.12 oder neuer und [uv](https://docs.astral.sh/uv/).
 
 ```
 git clone https://github.com/SvMe95/ecpe-rag-training.git
